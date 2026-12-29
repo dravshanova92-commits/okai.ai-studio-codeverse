@@ -1,0 +1,15 @@
+{
+"name": "okai-ai-studio",
+"version": "1.0.0",
+"description": "OKAI.AI — Cheklovsiz AI Yordamchi & Video Montaj Studiyasi",
+"main": "server.js",
+"scripts": {
+"start": "node server.js"
+},
+"dependencies": {
+"express": "^4.19.2"
+},
+"engines": {
+"node": ">=18.0.0"
+}
+}

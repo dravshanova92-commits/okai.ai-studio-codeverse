@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKAI.AI — Cheklovsiz AI Yordamchi & Video Montaj Studiyasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- JSZip for exporting the complete project as ZIP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        okai: {
+                            bg: '#0b0f19',
+                            sidebar: '#0e1320',
+                            surface: '#13192b',
+                            card: '#192138',
+                            border: '#242f4d',
+                            accent: '#7c3aed',
+                            indigo: '#6366f1',
+                            emerald: '#10b981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #242f4d; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+        .glass {
+            background: rgba(14, 19, 32, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* Typing indicator */
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot { animation: typingBounce 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* AI Markdown prose */
+        .ai-prose p { margin-bottom: 0.6rem; }
+        .ai-prose p:last-child { margin-bottom: 0; }
+        .ai-prose ul, .ai-prose ol { margin: 0.5rem 0 0.6rem 1.25rem; }
+        .ai-prose ul { list-style-type: disc; }
+        .ai-prose ol { list-style-type: decimal; }
+        .ai-prose li { margin-bottom: 0.25rem; }
+        .ai-prose strong { color: #f8fafc; font-weight: 600; }
+        .ai-prose h1, .ai-prose h2, .ai-prose h3 { color: #fff; font-weight: 700; margin: 0.85rem 0 0.35rem; }
+        .ai-prose code:not(pre code) {
+            background: rgba(124, 58, 237, 0.2);
+            color: #c4b5fd;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.35rem;
+            font-size: 0.875em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .ai-prose pre {
+            margin: 0.65rem 0;
+            background: #080b13;
+            border: 1px solid #242f4d;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            position: relative;
+        }
+        .ai-prose pre code {
+            display: block;
+            padding: 0.9rem 1rem;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: #e2e8f0;
+        }
+
+        /* Range slider styling */
+        input[type="range"] {
+            accent-color: #7c3aed;
+        }
+    </style>
+</head>
+<body class="bg-okai-bg text-slate-100 font-sans antialiased h-screen overflow-hidden flex selection:bg-okai-accent selection:text-white">
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[130] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-okai-sidebar border-r border-okai-border/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+        <!-- Brand Header -->
+        <div class="p-4 border-b border-okai-border/70 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-white/95 border border-okai-accent/40 flex items-center justify-center shadow-lg shadow-okai-accent/30 overflow-hidden shrink-0">
+                    <img src="image_2d25f8.png" onerror="this.onerror=null;this.src='https://placehold.co/48x48/7c3aed/ffffff?text=CV'" alt="CODEVERSE Logo" class="w-full h-full object-contain p-0.5">
+                </div>
+                <div class="leading-none">
+                    <span class="text-lg font-extrabold tracking-tight text-white">OKAI<span class="text-okai-accent">.AI</span></span>
+                    <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-bold text-emerald-400 uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Cheklovsiz
+                    </span>
+                </div>
+            </div>
+            <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Primary Navigation Tabs -->
+        <nav class="p-3 space-y-1 border-b border-okai-border/60">
+            <button data-nav="chat" onclick="switchView('chat')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all bg-okai-accent/15 text-white border border-okai-accent/40">
+                <i data-lucide="message-square-text" class="w-4 h-4 text-okai-accent"></i>
+                <span>AI Chat (GPT)</span>
+                <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">∞</span>
+            </button>
+            <button data-nav="image" onclick="switchView('image')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-white/5 hover:text-white border border-transparent">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                <span>AI Rasm (DaVinci)</span>
+                <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 font-semibold">Yangi</span>
+            </button>
+            <button data-nav="video" onclick="switchView('video')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-white/5 hover:text-white border border-transparent">
+                <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                <span>Video Montaj</span>
+                <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">Studio</span>
+            </button>
+            <button data-nav="avatar" onclick="switchView('avatar')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-white/5 hover:text-white border border-transparent">
+                <i data-lucide="user-round-check" class="w-4 h-4"></i>
+                <span>AI Avatar</span>
+                <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">HeyGen</span>
+            </button>
+            <button data-nav="kb" onclick="switchView('kb')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-white/5 hover:text-white border border-transparent">
+                <i data-lucide="database" class="w-4 h-4"></i>
+                <span>Bilimlar Bazasi</span>
+                <span id="kbDot" class="ml-auto w-2 h-2 rounded-full bg-slate-600"></span>
+            </button>
+            <button data-nav="admin" onclick="switchView('admin')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-white/5 hover:text-white border border-transparent">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                <span>Statistika (Admin)</span>
+                <span id="adminUserCountBadge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-slate-300 font-bold">0</span>
+            </button>
+            <button data-nav="settings" onclick="switchView('settings')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-white/5 hover:text-white border border-transparent">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Sozlamalar</span>
+            </button>
+        </nav>
+
+        <!-- Chat History Section (Visible when on Chat) -->
+        <div id="sidebarChatSection" class="flex-1 flex flex-col min-h-0 p-3">
+            <button onclick="createNewChat()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-okai-accent to-okai-indigo hover:brightness-110 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-okai-accent/20 transition-all active:scale-95 mb-3">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Yangi chat</span>
+            </button>
+            <div class="flex items-center justify-between px-1 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span>Chatlar tarixi</span>
+                <span id="chatCountBadge">0</span>
+            </div>
+            <div id="chatHistoryList" class="flex-1 overflow-y-auto space-y-1 pr-1"></div>
+        </div>
+
+        <!-- User Auth Profile Footer -->
+        <div class="p-3 border-t border-okai-border/70 bg-okai-bg/40">
+            <!-- Signed Out State -->
+            <div id="authSignedOutBox" class="space-y-2">
+                <button onclick="signInWithGoogle()" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-xs flex items-center justify-center gap-2 shadow-md transition-all active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    <span>Gmail bilan kirish</span>
+                </button>
+                <p class="text-[10px] text-center text-slate-500">Hozir: Mehmon rejimi (cheklovsiz)</p>
+            </div>
+
+            <!-- Signed In State -->
+            <div id="authSignedInBox" class="hidden flex items-center gap-2.5">
+                <img id="userAvatarImg" src="https://placehold.co/40x40/7c3aed/ffffff?text=U" onerror="this.src='https://placehold.co/40x40/7c3aed/ffffff?text=U'" alt="Avatar" class="w-9 h-9 rounded-xl object-cover border border-okai-border shrink-0">
+                <div class="min-w-0 flex-1">
+                    <p id="userDisplayName" class="text-xs font-bold text-white truncate">Foydalanuvchi</p>
+                    <p id="userEmailText" class="text-[10px] text-slate-400 truncate">email@gmail.com</p>
+                </div>
+                <button onclick="signOutUser()" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-400 transition-colors" title="Chiqish">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 h-full relative bg-okai-bg">
+        <!-- Top Header -->
+        <header class="h-14 border-b border-okai-border/70 glass px-4 flex items-center justify-between shrink-0 z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-okai-surface border border-okai-border text-slate-200">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 id="pageTitle" class="text-sm sm:text-base font-bold text-white truncate">AI Chat — Cheklovsiz</h1>
+                    <p id="pageSubtitle" class="text-[11px] text-emerald-400 truncate flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cheklovsiz rejim (Faol)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-okai-surface border border-okai-border text-[11px] font-medium text-slate-300">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span id="topUserCount">0</span> foydalanuvchi
+                </span>
+                <button onclick="switchView('video')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-okai-accent to-okai-indigo hover:brightness-110 text-xs font-semibold text-white shadow-md shadow-okai-accent/20 transition-all">
+                    <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i> Video Montaj
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: AI CHAT (GLAVNIY / BOSH SAHIFA) -->
+        <section id="view-chat" class="view-section flex-1 flex flex-col min-h-0 relative">
+            <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
+                <div id="messagesWrapper" class="max-w-3xl mx-auto space-y-4"></div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="border-t border-okai-border/70 glass p-3 sm:p-4 shrink-0">
+                <div class="max-w-3xl mx-auto space-y-2">
+                    <div id="attachmentPreview" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-okai-card border border-okai-border text-xs text-slate-200">
+                        <img id="attachmentImgThumb" src="" alt="Preview" class="hidden w-8 h-8 rounded-lg object-cover border border-okai-border">
+                        <i id="attachmentFileIcon" data-lucide="paperclip" class="w-3.5 h-3.5 text-okai-accent"></i>
+                        <span id="attachmentName" class="truncate max-w-[200px]">fayl.txt</span>
+                        <button onclick="clearAttachment()" class="hover:text-red-400 text-slate-400">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-end gap-2 bg-okai-surface border border-okai-border rounded-2xl p-2 focus-within:border-okai-accent transition-colors">
+                        <input type="file" id="chatFileInput" accept="image/*,.txt,.md,.json,.csv" class="hidden" onchange="handleChatFileUpload(event)">
+                        <button onclick="document.getElementById('chatFileInput').click()" class="p-2.5 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors shrink-0" title="Rasm yoki fayl biriktirish">
+                            <i data-lucide="image-plus" class="w-4 h-4"></i>
+                        </button>
+                        <textarea id="userInput" rows="1" placeholder="Savolingizni yozing yoki rasm yuklang..." oninput="autoResizeTextarea(this)" onkeydown="handleInputKeydown(event)" class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-40 py-2 px-1 leading-relaxed"></textarea>
+                        <button id="sendBtn" onclick="sendMessage()" class="p-2.5 rounded-xl bg-gradient-to-r from-okai-accent to-okai-indigo hover:brightness-110 text-white shadow-lg shadow-okai-accent/20 transition-all active:scale-95 shrink-0 disabled:opacity-50" title="Yuborish">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-center text-slate-500">CODEVERSE • OKAI.AI cheklovsiz rejimda ishlaydi</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1.5: AI RASM GENERATORI (DAVINCI / CHATGPT STYLE) -->
+        <section id="view-image" class="view-section hidden flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-5xl mx-auto space-y-5">
+                <div class="bg-okai-surface border border-okai-border rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-okai-border/80 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-500 via-okai-accent to-indigo-500 flex items-center justify-center shadow-lg">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-white font-bold text-base">AI Rasm Generatori (DaVinci Studio)</h2>
+                                <p class="text-xs text-slate-400">Istalgan tasviringizni matn bilan yozing — neyrotarmoq cheklovsiz chizib beradi</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">Cheklovsiz • HD</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <textarea id="aiImagePromptInput" rows="3" placeholder="Rasm tasvirini yozing (masalan: Samarkand Registon maydoni kelajakdagi kiberpank uslubida, neon chiroqlar, 8k fotorealistik)..." class="w-full p-3.5 rounded-2xl bg-okai-bg border border-okai-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-okai-accent leading-relaxed"></textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="setImageStylePreset('photorealistic, 8k, studio lighting')" class="px-2.5 py-1 rounded-lg bg-okai-card hover:bg-okai-border border border-okai-border text-[11px] text-slate-300">Fotorealistik</button>
+                                <button onclick="setImageStylePreset('digital art, vibrant colors, cyberpunk')" class="px-2.5 py-1 rounded-lg bg-okai-card hover:bg-okai-border border border-okai-border text-[11px] text-slate-300">Kiberpank</button>
+                                <button onclick="setImageStylePreset('3d render, octane render, pixar style')" class="px-2.5 py-1 rounded-lg bg-okai-card hover:bg-okai-border border border-okai-border text-[11px] text-slate-300">3D Render</button>
+                                <button onclick="setImageStylePreset('minimalist flat logo design, vector')" class="px-2.5 py-1 rounded-lg bg-okai-card hover:bg-okai-border border border-okai-border text-[11px] text-slate-300">Logo / Vektor</button>
+                            </div>
+                            <button id="generateImageBtn" onclick="generateDaVinciImage()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 via-okai-accent to-okai-indigo hover:brightness-110 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-okai-accent/25 transition-all active:scale-95">
+                                <i data-lucide="wand-2" class="w-4 h-4"></i> <span>Rasm yaratish</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Images Gallery -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2 px-1">
+                        <i data-lucide="gallery-horizontal" class="w-4 h-4 text-pink-400"></i> Yaratilgan rasmlar galereyasi
+                    </h3>
+                    <div id="aiImageGallery" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div id="aiImageEmptyState" class="col-span-full py-12 text-center bg-okai-surface/50 border border-dashed border-okai-border rounded-3xl">
+                            <i data-lucide="image" class="w-10 h-10 text-slate-600 mx-auto mb-2"></i>
+                            <p class="text-sm text-slate-400">Hozircha rasm yaratilmagan. Yuqoriga tasvir yozib <strong>Rasm yaratish</strong> tugmasini bosing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: VIDEO MONTAJ STUDIYASI -->
+        <section id="view-video" class="view-section hidden flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-12 gap-5">
+                <!-- Left: Video Canvas Preview & Timeline -->
+                <div class="xl:col-span-7 space-y-4">
+                    <div class="bg-okai-surface border border-okai-border rounded-3xl overflow-hidden shadow-2xl">
+                        <div class="px-4 py-3 border-b border-okai-border/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
+                                <span id="videoFileNameLabel" class="text-xs font-bold text-white truncate">Demo Canvas Video</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="file" id="videoFileInput" accept="video/*" class="hidden" onchange="handleVideoUpload(event)">
+                                <button onclick="document.getElementById('videoFileInput').click()" class="px-3 py-1.5 rounded-xl bg-okai-accent/20 hover:bg-okai-accent/30 border border-okai-accent/40 text-xs font-bold text-violet-300 flex items-center gap-1.5">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Video yuklash
+                                </button>
+                                <button onclick="loadDemoCanvasVideo()" class="px-3 py-1.5 rounded-xl bg-okai-card hover:bg-okai-border border border-okai-border text-xs font-semibold text-slate-300">
+                                    Demo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Video Canvas -->
+                        <div class="relative bg-black min-h-[280px] max-h-[500px] w-full flex items-center justify-center overflow-hidden p-3">
+                            <video id="sourceVideo" class="hidden" playsinline crossorigin="anonymous"></video>
+                            <canvas id="editorCanvas" class="max-w-full max-h-[460px] rounded-2xl shadow-2xl border border-okai-border/60 bg-okai-bg"></canvas>
+
+                            <div id="exportProgressOverlay" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20 p-6 text-center">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500 flex items-center justify-center">
+                                    <i data-lucide="clapperboard" class="w-6 h-6 text-emerald-400 animate-pulse"></i>
+                                </div>
+                                <p class="text-white font-bold text-base">Video eksport qilinmoqda...</p>
+                                <p id="exportStatusText" class="text-xs text-slate-400">Tayyorlanmoqda... 0%</p>
+                                <div class="w-full max-w-xs h-2 bg-okai-card rounded-full overflow-hidden">
+                                    <div id="exportProgressBar" class="h-full bg-gradient-to-r from-okai-accent to-okai-emerald w-0 transition-all duration-150"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Timeline & Playback Controls -->
+                        <div class="p-4 bg-okai-sidebar/80 border-t border-okai-border/80 space-y-3">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                                    <span id="currentTimeLabel">00:00</span>
+                                    <span id="trimRangeText" class="text-indigo-300 font-semibold">0.0s — 10.0s</span>
+                                    <span id="durationLabel">00:10</span>
+                                </div>
+                                <div class="relative h-3 bg-okai-card rounded-full overflow-hidden border border-okai-border">
+                                    <div id="timelineHighlight" class="absolute top-0 bottom-0 bg-okai-accent/40 border-x-2 border-okai-accent" style="left: 0%; width: 100%;"></div>
+                                    <div id="timelinePlayhead" class="absolute top-0 bottom-0 w-1 bg-emerald-400 shadow" style="left: 0%;"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <button id="playPauseBtn" onclick="toggleVideoPlay()" class="px-4 py-2 rounded-xl bg-okai-accent hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                                        <i data-lucide="play" class="w-4 h-4"></i> <span>Ijro</span>
+                                    </button>
+                                    <button onclick="seekVideoToTrimStart()" class="px-3 py-2 rounded-xl bg-okai-card hover:bg-okai-border border border-okai-border text-slate-300 text-xs font-semibold flex items-center gap-1.5">
+                                        <i data-lucide="skip-back" class="w-3.5 h-3.5"></i> Boshiga
+                                    </button>
+                                </div>
+                                <button onclick="exportEditedVideo()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition-all active:scale-95">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Eksport (.webm)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Script Generator -->
+                    <div class="bg-okai-surface border border-okai-border rounded-3xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-okai-accent"></i> AI Video Ssenariy & Subtitr
+                        </h3>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="aiVideoPromptInput" type="text" placeholder="Video mavzusini yozing (masalan: Telegram bot yaratish)..." class="flex-1 px-3 py-2 rounded-xl bg-okai-bg border border-okai-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-okai-accent">
+                            <button id="aiVideoGenBtn" onclick="generateVideoScript()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-okai-accent to-okai-indigo hover:brightness-110 text-white text-xs font-bold shrink-0">
+                                Yaratish
+                            </button>
+                        </div>
+                        <div id="aiVideoResultBox" class="hidden p-3 rounded-2xl bg-okai-bg border border-okai-border text-xs text-slate-200 ai-prose max-h-48 overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Trim, Speed, Filters, Subtitles & Audio -->
+                <div class="xl:col-span-5 space-y-4">
+                    <!-- Trim & Speed -->
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i data-lucide="scissors" class="w-4 h-4 text-emerald-400"></i> Kesish (Trim) va Tezlik
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[11px] text-slate-400 flex justify-between"><span>Boshlanishi</span><span id="trimStartVal">0.0s</span></label>
+                                <input id="trimStartSlider" type="range" min="0" max="10" step="0.1" value="0" oninput="updateTrimControls()" class="w-full">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 flex justify-between"><span>Tugashi</span><span id="trimEndVal">10.0s</span></label>
+                                <input id="trimEndSlider" type="range" min="0.5" max="10" step="0.1" value="10" oninput="updateTrimControls()" class="w-full">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 pt-1">
+                            <button onclick="setPlaybackSpeed(0.5)" data-speed="0.5" class="speed-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300 hover:border-okai-accent">0.5x</button>
+                            <button onclick="setPlaybackSpeed(1)" data-speed="1" class="speed-btn py-1.5 rounded-lg bg-okai-accent border border-okai-accent text-xs font-semibold text-white">1x</button>
+                            <button onclick="setPlaybackSpeed(1.5)" data-speed="1.5" class="speed-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300 hover:border-okai-accent">1.5x</button>
+                            <button onclick="setPlaybackSpeed(2)" data-speed="2" class="speed-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300 hover:border-okai-accent">2x</button>
+                        </div>
+                    </div>
+
+                    <!-- Color Filters -->
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i data-lucide="wand-2" class="w-4 h-4 text-indigo-400"></i> Rang Filtrlari
+                        </h3>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setFilterPreset('none')" data-filter="none" class="filter-btn py-1.5 rounded-lg bg-okai-accent border border-okai-accent text-xs font-semibold text-white">Oddiy</button>
+                            <button onclick="setFilterPreset('cinematic')" data-filter="cinematic" class="filter-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300">Kino</button>
+                            <button onclick="setFilterPreset('bw')" data-filter="bw" class="filter-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300">Oq-qora</button>
+                            <button onclick="setFilterPreset('vivid')" data-filter="vivid" class="filter-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300">Yorqin</button>
+                            <button onclick="setFilterPreset('warm')" data-filter="warm" class="filter-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300">Issiq</button>
+                            <button onclick="setFilterPreset('cool')" data-filter="cool" class="filter-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300">Sovuq</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="text-[11px] text-slate-400 flex justify-between"><span>Yorug'lik</span><span id="brightnessVal">100%</span></label>
+                                <input id="brightnessSlider" type="range" min="50" max="150" value="100" oninput="updateFilterValues()" class="w-full">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 flex justify-between"><span>Kontrast</span><span id="contrastVal">100%</span></label>
+                                <input id="contrastSlider" type="range" min="50" max="150" value="100" oninput="updateFilterValues()" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text / Subtitle Overlay -->
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i data-lucide="type" class="w-4 h-4 text-amber-400"></i> Matn / Subtitr
+                        </h3>
+                        <input id="overlayTextInput" type="text" placeholder="Videoga yoziladigan matn..." class="w-full px-3 py-2 rounded-xl bg-okai-bg border border-okai-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-okai-accent">
+                        <div class="grid grid-cols-3 gap-3 items-center">
+                            <div>
+                                <label class="text-[11px] text-slate-400 block mb-1">Rang</label>
+                                <input id="overlayColorInput" type="color" value="#fde047" class="w-full h-8 rounded-lg bg-okai-bg border border-okai-border cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 block mb-1">O'lcham</label>
+                                <input id="overlaySizeSlider" type="range" min="16" max="52" value="28" class="w-full">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 block mb-1">Joy (Y)</label>
+                                <input id="overlayPosSlider" type="range" min="10" max="90" value="82" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Background Audio -->
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-4 space-y-2.5">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i data-lucide="music" class="w-4 h-4 text-pink-400"></i> Fon Musiqasi (Audio)
+                        </h3>
+                        <audio id="bgAudioElement" class="hidden" loop></audio>
+                        <input type="file" id="bgAudioInput" accept="audio/*" class="hidden" onchange="handleAudioUpload(event)">
+                        <button onclick="document.getElementById('bgAudioInput').click()" class="w-full py-2 px-3 rounded-xl bg-okai-card hover:bg-okai-border border border-okai-border text-xs font-semibold text-slate-200 flex items-center justify-center gap-2">
+                            <i data-lucide="upload-cloud" class="w-4 h-4 text-pink-400"></i> <span id="audioFileLabel">MP3 / WAV yuklash</span>
+                        </button>
+                        <div>
+                            <label class="text-[11px] text-slate-400 flex justify-between"><span>Ovoz balandligi</span><span id="audioVolVal">60%</span></label>
+                            <input id="audioVolSlider" type="range" min="0" max="1" step="0.05" value="0.6" oninput="updateAudioVolume()" class="w-full">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2.5: AI AVATAR & RASMDAN VIDEO (HEYGEN STUDIO) -->
+        <section id="view-avatar" class="view-section hidden flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-12 gap-5">
+                <!-- Left: Canvas Preview & Actions -->
+                <div class="xl:col-span-7 space-y-4">
+                    <div class="bg-okai-surface border border-okai-border rounded-3xl overflow-hidden shadow-2xl">
+                        <div class="px-4 py-3 border-b border-okai-border/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-okai-accent"></span>
+                                <span class="text-xs font-bold text-white">AI Avatar Studiyasi</span>
+                                <span id="avatarStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">Tayyor</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="setAvatarAspect('16:9')" data-ar="16:9" class="avatar-ar-btn px-2.5 py-1 rounded-lg bg-okai-accent text-white text-[11px] font-bold">16:9</button>
+                                <button onclick="setAvatarAspect('9:16')" data-ar="9:16" class="avatar-ar-btn px-2.5 py-1 rounded-lg bg-okai-card text-slate-300 border border-okai-border text-[11px] font-semibold">9:16</button>
+                                <button onclick="setAvatarAspect('1:1')" data-ar="1:1" class="avatar-ar-btn px-2.5 py-1 rounded-lg bg-okai-card text-slate-300 border border-okai-border text-[11px] font-semibold">1:1</button>
+                            </div>
+                        </div>
+
+                        <!-- Responsive Avatar Canvas Stage -->
+                        <div class="relative bg-black min-h-[320px] max-h-[540px] w-full flex items-center justify-center overflow-hidden p-3">
+                            <canvas id="avatarCanvas" class="max-w-full max-h-[500px] rounded-2xl shadow-2xl border border-okai-border/60 bg-okai-bg"></canvas>
+
+                            <div id="avatarExportOverlay" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20 p-6 text-center">
+                                <div class="w-12 h-12 rounded-2xl bg-okai-accent/20 border border-okai-accent flex items-center justify-center">
+                                    <i data-lucide="sparkles" class="w-6 h-6 text-okai-accent animate-pulse"></i>
+                                </div>
+                                <p class="text-white font-bold text-base">AI Avatar video eksport qilinmoqda...</p>
+                                <p id="avatarExportStatusText" class="text-xs text-slate-400">Tayyorlanmoqda... 0%</p>
+                                <div class="w-full max-w-xs h-2 bg-okai-card rounded-full overflow-hidden">
+                                    <div id="avatarExportProgressBar" class="h-full bg-gradient-to-r from-okai-accent to-okai-emerald w-0 transition-all duration-150"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Controls -->
+                        <div class="p-4 bg-okai-sidebar/80 border-t border-okai-border/80 flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="toggleAvatarPreview()" id="avatarPlayBtn" class="px-4 py-2 rounded-xl bg-okai-accent hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                                    <i data-lucide="play" class="w-4 h-4"></i> <span>Jonli Ko'rish</span>
+                                </button>
+                                <button onclick="stopAvatarPreview()" class="px-3 py-2 rounded-xl bg-okai-card hover:bg-okai-border border border-okai-border text-slate-300 text-xs font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="square" class="w-3.5 h-3.5"></i> To'xtatish
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="sendAvatarToVideoStudio()" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition-all">
+                                    <i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Montajga yuborish
+                                </button>
+                                <button onclick="exportAvatarVideo()" id="avatarExportBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition-all active:scale-95">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Eksport (.webm)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload & Presets -->
+                    <div class="bg-okai-surface border border-okai-border rounded-3xl p-4 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                <i data-lucide="image" class="w-4 h-4 text-okai-accent"></i> Avatar rasmi yoki Tayyor shablon
+                            </h3>
+                            <div>
+                                <input type="file" id="avatarImageInput" accept="image/*" class="hidden" onchange="handleAvatarImageUpload(event)">
+                                <button onclick="document.getElementById('avatarImageInput').click()" class="px-3 py-1.5 rounded-xl bg-okai-accent/20 hover:bg-okai-accent/30 border border-okai-accent/40 text-xs font-bold text-violet-300 flex items-center gap-1.5">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Rasm yuklash
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="avatarPresetsGrid">
+                            <button onclick="selectAvatarPreset(0)" data-preset="0" class="avatar-preset-btn p-2 rounded-2xl bg-okai-accent/15 border border-okai-accent text-left flex items-center gap-2.5 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shrink-0">A1</div>
+                                <div class="min-w-0"><p class="text-xs font-bold text-white truncate">Jasur (Pro)</p><p class="text-[10px] text-slate-400 truncate">Biznes</p></div>
+                            </button>
+                            <button onclick="selectAvatarPreset(1)" data-preset="1" class="avatar-preset-btn p-2 rounded-2xl bg-okai-card border border-okai-border text-left flex items-center gap-2.5 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shrink-0">M2</div>
+                                <div class="min-w-0"><p class="text-xs font-bold text-white truncate">Madina</p><p class="text-[10px] text-slate-400 truncate">Yangiliklar</p></div>
+                            </button>
+                            <button onclick="selectAvatarPreset(2)" data-preset="2" class="avatar-preset-btn p-2 rounded-2xl bg-okai-card border border-okai-border text-left flex items-center gap-2.5 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-sm shrink-0">K3</div>
+                                <div class="min-w-0"><p class="text-xs font-bold text-white truncate">Kreativ AI</p><p class="text-[10px] text-slate-400 truncate">Texno</p></div>
+                            </button>
+                            <button onclick="selectAvatarPreset(3)" data-preset="3" class="avatar-preset-btn p-2 rounded-2xl bg-okai-card border border-okai-border text-left flex items-center gap-2.5 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white font-bold text-sm shrink-0">S4</div>
+                                <div class="min-w-0"><p class="text-xs font-bold text-white truncate">Studio X</p><p class="text-[10px] text-slate-400 truncate">Podkast</p></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Script, Voice, Motion & Subtitles -->
+                <div class="xl:col-span-5 space-y-4">
+                    <!-- Script & Gemini AI -->
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i> Ssenariy (Matn)
+                            </h3>
+                            <button onclick="generateAvatarScriptAI()" id="avatarAiScriptBtn" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-okai-accent to-okai-indigo hover:brightness-110 text-white text-[11px] font-bold flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> Gemini AI bilan yozish
+                            </button>
+                        </div>
+                        <textarea id="avatarScriptInput" rows="4" placeholder="Avatar gapiradigan matnni shu yerga yozing (O'zbek, Ingliz yoki Rus tilida)..." class="w-full p-3 rounded-xl bg-okai-bg border border-okai-border text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-okai-accent leading-relaxed">Assalomu alaykum! OKAI.AI platformasida endi istalgan rasmdan professional gapiruvchi video avatarlar yaratishingiz mumkin.</textarea>
+                    </div>
+
+                    <!-- Voice & Lip-Sync -->
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i data-lucide="mic" class="w-4 h-4 text-indigo-400"></i> Ovoz va Lip-Sync
+                        </h3>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setAvatarVoiceMode('tts')" data-vmode="tts" class="avatar-vmode-btn py-1.5 rounded-lg bg-okai-accent text-white text-[11px] font-bold">TTS Ovoz</button>
+                            <button onclick="setAvatarVoiceMode('file')" data-vmode="file" class="avatar-vmode-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-slate-300 text-[11px] font-semibold">Audio Fayl</button>
+                            <button onclick="setAvatarVoiceMode('mic')" data-vmode="mic" class="avatar-vmode-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-slate-300 text-[11px] font-semibold">Mikrofon</button>
+                        </div>
+
+                        <!-- TTS Controls -->
+                        <div id="avatarTtsControls" class="space-y-2 pt-1">
+                            <div>
+                                <label class="text-[11px] text-slate-400 block mb-1">Ovoz tanlash</label>
+                                <select id="avatarVoiceSelect" class="w-full px-3 py-1.5 rounded-xl bg-okai-bg border border-okai-border text-xs text-white focus:outline-none"></select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-[11px] text-slate-400 flex justify-between"><span>Tezlik</span><span id="avatarRateVal">1.0x</span></label>
+                                    <input id="avatarRateSlider" type="range" min="0.6" max="1.6" step="0.1" value="1" oninput="document.getElementById('avatarRateVal').textContent=this.value+'x'" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] text-slate-400 flex justify-between"><span>Ohang (Pitch)</span><span id="avatarPitchVal">1.0</span></label>
+                                    <input id="avatarPitchSlider" type="range" min="0.6" max="1.5" step="0.1" value="1" oninput="document.getElementById('avatarPitchVal').textContent=this.value" class="w-full">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Audio File Controls -->
+                        <div id="avatarFileControls" class="hidden space-y-2 pt-1">
+                            <input type="file" id="avatarAudioInput" accept="audio/*" class="hidden" onchange="handleAvatarAudioUpload(event)">
+                            <button onclick="document.getElementById('avatarAudioInput').click()" class="w-full py-2 px-3 rounded-xl bg-okai-card hover:bg-okai-border border border-okai-border text-xs font-semibold text-slate-200 flex items-center justify-center gap-2">
+                                <i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-400"></i> <span id="avatarAudioFileName">MP3 / WAV yuklash</span>
+                            </button>
+                        </div>
+
+                        <!-- Mic Controls -->
+                        <div id="avatarMicControls" class="hidden space-y-2 pt-1">
+                            <button onclick="toggleAvatarMicRecording()" id="avatarMicBtn" class="w-full py-2 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-bold flex items-center justify-center gap-2">
+                                <i data-lucide="mic" class="w-4 h-4"></i> <span>Ovoz yozishni boshlash</span>
+                            </button>
+                            <p id="avatarMicStatus" class="text-[10px] text-slate-400 text-center">Mikrofon tayyor</p>
+                        </div>
+                        <audio id="avatarAudioEl" class="hidden"></audio>
+                    </div>
+
+                    <!-- Motion, Background & Subtitles -->
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-4 space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i> Animatsiya va Subtitr
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[11px] text-slate-400 block mb-1">Kamera harakati</label>
+                                <select id="avatarMotionSelect" class="w-full px-2.5 py-1.5 rounded-xl bg-okai-bg border border-okai-border text-xs text-white">
+                                    <option value="zoom">Zoom In (Sekin)</option>
+                                    <option value="sway">Dynamic Sway</option>
+                                    <option value="pan">Pan Left / Right</option>
+                                    <option value="static">Static (Tinch)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 block mb-1">Subtitr uslubi</label>
+                                <select id="avatarSubStyleSelect" class="w-full px-2.5 py-1.5 rounded-xl bg-okai-bg border border-okai-border text-xs text-white">
+                                    <option value="bold">Modern Bold</option>
+                                    <option value="neon">Neon Glow</option>
+                                    <option value="classic">Classic Bottom</option>
+                                    <option value="off">O'chirilgan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[11px] text-slate-400 flex justify-between"><span>Fon xiraligi (Blur)</span><span id="avatarBlurVal">14px</span></label>
+                                <input id="avatarBlurSlider" type="range" min="0" max="30" value="14" oninput="document.getElementById('avatarBlurVal').textContent=this.value+'px'" class="w-full">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 flex justify-between"><span>Vignette</span><span id="avatarVigVal">40%</span></label>
+                                <input id="avatarVigSlider" type="range" min="0" max="85" value="40" oninput="document.getElementById('avatarVigVal').textContent=this.value+'%'" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: BILIMLAR BAZASI (KNOWLEDGE BASE) -->
+        <section id="view-kb" class="view-section hidden flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-4xl mx-auto space-y-5">
+                <div class="bg-okai-surface border border-okai-border rounded-3xl p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-okai-border/80 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="database" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-white font-bold text-base">Bilimlar Bazasi & Tizim Yo'riqnomasi</h2>
+                                <p class="text-xs text-slate-400">AI har bir javobda aynan shu ma'lumot va qoidalarga tayanadi</p>
+                            </div>
+                        </div>
+                        <input type="file" id="kbFileInput" accept=".txt,.md,.json,.csv" class="hidden" onchange="handleKBFileUpload(event)">
+                        <button onclick="document.getElementById('kbFileInput').click()" class="px-3.5 py-2 rounded-xl bg-okai-card hover:bg-okai-border border border-okai-border text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Fayldan yuklash
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-white mb-1.5">Tizim yo'riqnomasi (System Prompt)</label>
+                        <textarea id="kbSystemPrompt" rows="4" class="w-full p-3.5 rounded-2xl bg-okai-bg border border-okai-border text-sm text-slate-100 focus:outline-none focus:border-okai-accent leading-relaxed"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-white mb-1.5">Maxsus ma'lumotlar (Knowledge Base)</label>
+                        <textarea id="kbContentInput" rows="10" placeholder="Kompaniya haqida, narxlar, FAQ, xizmatlar yoki dasturlash qoidalarini bu yerga joylashtiring..." class="w-full p-3.5 rounded-2xl bg-okai-bg border border-okai-border text-xs font-mono text-slate-100 focus:outline-none focus:border-emerald-400 leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="clearKBContent()" class="px-4 py-2 rounded-xl hover:bg-red-500/15 text-red-400 text-xs font-semibold">Tozalash</button>
+                        <button onclick="saveKnowledgeBase()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-okai-accent to-okai-indigo hover:brightness-110 text-white text-sm font-bold shadow-lg shadow-okai-accent/25 transition-all active:scale-95">
+                            Saqlash va Qo'llash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: STATISTIKA (ADMIN DASHBOARD) -->
+        <section id="view-admin" class="view-section hidden flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-6xl mx-auto space-y-5">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium">Jami foydalanuvchilar</p>
+                            <p id="statTotalUsers" class="text-2xl font-extrabold text-white mt-1">0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-okai-accent/15 text-okai-accent flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+                    </div>
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium">Bugun faol</p>
+                            <p id="statActiveToday" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="activity" class="w-5 h-5"></i></div>
+                    </div>
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium">Jami AI so'rovlar</p>
+                            <p id="statTotalMessages" class="text-2xl font-extrabold text-indigo-400 mt-1">0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="message-square" class="w-5 h-5"></i></div>
+                    </div>
+                    <div class="bg-okai-surface border border-okai-border rounded-2xl p-5 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 font-medium">Video montajlar</p>
+                            <p id="statTotalEdits" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="clapperboard" class="w-5 h-5"></i></div>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="bg-okai-surface border border-okai-border rounded-3xl overflow-hidden">
+                    <div class="px-5 py-4 border-b border-okai-border flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-white font-bold text-base">Ro'yxatdan o'tgan foydalanuvchilar</h2>
+                            <p id="adminSyncModeLabel" class="text-xs text-slate-400">Real vaqt rejimi (Firebase Firestore)</p>
+                        </div>
+                        <button onclick="signInWithGoogle()" class="px-3.5 py-1.5 rounded-xl bg-okai-card hover:bg-okai-border border border-okai-border text-xs font-semibold text-white flex items-center gap-1.5">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5 text-emerald-400"></i> Gmail bilan kirish
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-okai-sidebar/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-okai-border">
+                                <tr>
+                                    <th class="px-5 py-3">Foydalanuvchi</th>
+                                    <th class="px-5 py-3">Gmail</th>
+                                    <th class="px-5 py-3">AI So'rovlar</th>
+                                    <th class="px-5 py-3">Montajlar</th>
+                                    <th class="px-5 py-3">So'nggi faollik</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody" class="divide-y divide-okai-border/60 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: SOZLAMALAR -->
+        <section id="view-settings" class="view-section hidden flex-1 overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-3xl mx-auto space-y-5">
+                <div class="bg-okai-surface border border-okai-border rounded-3xl p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-okai-border/80">
+                        <div>
+                            <h2 class="text-white font-bold text-base">Platforma Sozlamalari</h2>
+                            <p class="text-xs text-slate-400">GitHub Pages, Vercel va lokal ishga tushirish uchun</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                            <i data-lucide="infinity" class="w-4 h-4"></i> Cheklovsiz rejim (Faol)
+                        </span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-okai-bg border border-okai-indigo/30 space-y-2.5">
+                        <label class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="key" class="w-4 h-4 text-okai-indigo"></i> Gemini API Kaliti (Ixtiyoriy)
+                        </label>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Preview muhitida AI kalitsiz avtomatik ishlaydi. Agar faylni <strong>GitHub Pages</strong> yoki <strong>Vercel</strong> ga yuklasangiz, o'zingizning Gemini API kalitingizni shu yerga kiriting (brauzeringizda <code>localStorage</code> da saqlanadi).
+                        </p>
+                        <div class="relative">
+                            <input type="password" id="settingsApiKeyInput" placeholder="AIzaSy..." class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-okai-surface border border-okai-border text-sm text-white font-mono focus:outline-none focus:border-okai-indigo">
+                            <button onclick="toggleApiKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <button onclick="downloadProjectZip()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+                            <i data-lucide="file-archive" class="w-4 h-4"></i> Loyihani .ZIP yuklab olish (VS Code)
+                        </button>
+                        <button onclick="saveGlobalSettings()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-okai-accent to-okai-indigo hover:brightness-110 text-white text-sm font-bold shadow-lg shadow-okai-accent/25">
+                            Sozlamalarni saqlash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Firebase SDK & Main Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signInWithCustomToken, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, increment, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- App Globals ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'okai-ai-studio';
+        const hasFirebaseEnv = typeof __firebase_config !== 'undefined';
+
+        let firebaseApp = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let useFirestore = false;
+
+        // Local state
+        const STORAGE_CHATS = "okai_ai_chats_v2";
+        const STORAGE_SETTINGS = "okai_ai_settings_v2";
+        const STORAGE_LOCAL_USERS = "okai_ai_users_local_v2";
+        const DEFAULT_PROMPT = "Sen OKAI.AI — o'zbek tilidagi cheklovsiz, aqlli va professional AI yordamchisan. Foydalanuvchiga aniq, lo'nda va foydali javoblar ber. Kod yozganda Markdown bloklaridan foydalan.";
+
+        let chats = [];
+        let activeChatId = null;
+        let isGenerating = false;
+        let attachedFile = null;
+        let trackedUsers = [];
+
+        let settings = {
+            systemPrompt: DEFAULT_PROMPT,
+            knowledgeBase: "",
+            apiKey: ""
+        };
+
+        // Starter prompts
+        const starterPrompts = [
+            { icon: "code-2", color: "text-violet-400 bg-violet-500/15 border-violet-500/30", title: "Kod yozish", desc: "Python, JS, React tayyor kodlar", prompt: "Menga JavaScript da zamonaviy Todo List yaratish uchun toza va tushunarli kod yozib ber." },
+            { icon: "clapperboard", color: "text-indigo-400 bg-indigo-500/15 border-indigo-500/30", title: "Video ssenariy", desc: "Reels / TikTok / YouTube hooklar", prompt: "YouTube Shorts uchun 'AI yordamida pul ishlashning 3 usuli' mavzusida 30 soniyalik viral ssenariy yozib ber." },
+            { icon: "lightbulb", color: "text-amber-400 bg-amber-500/15 border-amber-500/30", title: "Biznes tahlil", desc: "O'zbekiston bozori uchun g'oyalar", prompt: "O'zbekistonda 2026-yilda eng tez o'sayotgan 3 ta IT biznes yo'nalishini qisqacha tahlil qilib ber." },
+            { icon: "languages", color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30", title: "Tarjimon", desc: "Tabiiy va professional tarjima", prompt: "Quyidagi matnni ingliz va rus tillariga tarjima qil: 'OKAI.AI platformasi yordamida cheklovsiz AI va video montaj imkoniyatlaridan foydalaning.'" }
+        ];
+
+        // --- Firebase Initialization ---
+        async function initFirebase() {
+            if (!hasFirebaseEnv) {
+                document.getElementById("adminSyncModeLabel").textContent = "Lokal Demo Rejim (GitHub'da Firebase config qo'shib real-time ulang)";
+                loadLocalUsers();
+                return;
+            }
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                firebaseApp = initializeApp(firebaseConfig);
+                auth = getAuth(firebaseApp);
+                db = getFirestore(firebaseApp);
+                useFirestore = true;
+
+                // Authenticate first per Rule 3
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
+                } else {
+                    await signInAnonymously(auth).catch(() => {});
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateAuthUI(user);
+                        await registerUserInFirestore(user);
+                        subscribeToUsers();
+                    }
+                });
+            } catch (err) {
+                console.warn("Firebase ulanmadi, lokal rejim faol:", err);
+                useFirestore = false;
+                loadLocalUsers();
+            }
+        }
+
+        async function registerUserInFirestore(user) {
+            if (!db || !user) return;
+            const userRef = doc(db, "artifacts", appId, "public", "data", "okai_users", user.uid);
+            await setDoc(userRef, {
+                uid: user.uid,
+                displayName: user.displayName || "Mehmon foydalanuvchi",
+                email: user.email || "guest@okai.ai",
+                photoURL: user.photoURL || `https://placehold.co/40x40/7c3aed/ffffff?text=${(user.displayName || "M")[0].toUpperCase()}`,
+                lastLogin: Date.now()
+            }, { merge: true }).catch(() => {});
+        }
+
+        function subscribeToUsers() {
+            if (!db || !auth?.currentUser) return;
+            const colRef = collection(db, "artifacts", appId, "public", "data", "okai_users");
+            onSnapshot(colRef, (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push(d.data()));
+                trackedUsers = list.sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0));
+                renderAdminDashboard();
+            }, (err) => {
+                console.warn("Firestore read xatolik:", err);
+                loadLocalUsers();
+            });
+        }
+
+        function loadLocalUsers() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_LOCAL_USERS) || "[]");
+                if (saved.length === 0) {
+                    trackedUsers = [
+                        { uid: "demo_1", displayName: "Jasur Karimov (Admin)", email: "jasur.admin@gmail.com", photoURL: "https://placehold.co/40x40/7c3aed/ffffff?text=J", lastLogin: Date.now(), totalMessages: 42, totalEdits: 7 },
+                        { uid: "demo_2", displayName: "Malika Aliyeva", email: "malika.design@gmail.com", photoURL: "https://placehold.co/40x40/10b981/ffffff?text=M", lastLogin: Date.now() - 3600000, totalMessages: 18, totalEdits: 3 }
+                    ];
+                    localStorage.setItem(STORAGE_LOCAL_USERS, JSON.stringify(trackedUsers));
+                } else {
+                    trackedUsers = saved;
+                }
+                renderAdminDashboard();
+            } catch (e) {}
+        }
+
+        async function incrementStat(field) {
+            if (useFirestore && db && currentUser) {
+                try {
+                    const userRef = doc(db, "artifacts", appId, "public", "data", "okai_users", currentUser.uid);
+                    await updateDoc(userRef, {
+                        [field]: increment(1),
+                        lastLogin: Date.now()
+                    });
+                    return;
+                } catch (e) {}
+            }
+            // Fallback local update
+            const targetId = currentUser?.uid || "demo_1";
+            let u = trackedUsers.find(x => x.uid === targetId);
+            if (u) {
+                u[field] = (u[field] || 0) + 1;
+                u.lastLogin = Date.now();
+                localStorage.setItem(STORAGE_LOCAL_USERS, JSON.stringify(trackedUsers));
+                renderAdminDashboard();
+            }
+        }
+
+        // --- Google Sign-In ---
+        window.signInWithGoogle = async function() {
+            if (auth && useFirestore) {
+                try {
+                    const provider = new GoogleAuthProvider();
+                    const res = await signInWithPopup(auth, provider);
+                    currentUser = res.user;
+                    updateAuthUI(res.user);
+                    await registerUserInFirestore(res.user);
+                    showToast("Gmail orqali muvaffaqiyatli kirdingiz!", "success");
+                } catch (err) {
+                    showToast("Google orqali kirish bekor qilindi yoki demo rejimda sinab ko'ring", "info");
+                    simulateGoogleSignIn();
+                }
+            } else {
+                simulateGoogleSignIn();
+            }
+        };
+
+        function simulateGoogleSignIn() {
+            const mockUser = {
+                uid: "gmail_" + Date.now(),
+                displayName: "Azizbek Rahimov",
+                email: "azizbek.okai@gmail.com",
+                photoURL: "https://placehold.co/40x40/6366f1/ffffff?text=A",
+                lastLogin: Date.now(),
+                totalMessages: 1,
+                totalEdits: 0
+            };
+            currentUser = mockUser;
+            updateAuthUI(mockUser);
+            if (!trackedUsers.some(u => u.email === mockUser.email)) {
+                trackedUsers.unshift(mockUser);
+                localStorage.setItem(STORAGE_LOCAL_USERS, JSON.stringify(trackedUsers));
+            }
+            renderAdminDashboard();
+            showToast("Demo Gmail hisobi bilan kirdingiz!", "success");
+        }
+
+        window.signOutUser = async function() {
+            if (auth && useFirestore) {
+                await signOut(auth).catch(() => {});
+            }
+            currentUser = null;
+            document.getElementById("authSignedInBox").classList.add("hidden");
+            document.getElementById("authSignedOutBox").classList.remove("hidden");
+            showToast("Tizimdan chiqdingiz", "info");
+        };
+
+        function updateAuthUI(user) {
+            document.getElementById("authSignedOutBox").classList.add("hidden");
+            document.getElementById("authSignedInBox").classList.remove("hidden");
+            document.getElementById("userDisplayName").textContent = user.displayName || "Foydalanuvchi";
+            document.getElementById("userEmailText").textContent = user.email || "guest@okai.ai";
+            document.getElementById("userAvatarImg").src = user.photoURL || "https://placehold.co/40x40/7c3aed/ffffff?text=U";
+        }
+
+        // --- Admin Dashboard Renderer ---
+        function renderAdminDashboard() {
+            const totalUsers = trackedUsers.length;
+            const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+            const activeToday = trackedUsers.filter(u => (u.lastLogin || 0) >= todayStart.getTime()).length;
+            const totalMessages = trackedUsers.reduce((sum, u) => sum + (u.totalMessages || 0), 0);
+            const totalEdits = trackedUsers.reduce((sum, u) => sum + (u.totalEdits || 0), 0);
+
+            document.getElementById("statTotalUsers").textContent = totalUsers;
+            document.getElementById("statActiveToday").textContent = activeToday;
+            document.getElementById("statTotalMessages").textContent = totalMessages;
+            document.getElementById("statTotalEdits").textContent = totalEdits;
+            document.getElementById("adminUserCountBadge").textContent = totalUsers;
+            document.getElementById("topUserCount").textContent = totalUsers;
+
+            const tbody = document.getElementById("adminUsersTableBody");
+            tbody.innerHTML = trackedUsers.map(u => `
+                <tr class="hover:bg-white/[0.03] transition-colors">
+                    <td class="px-5 py-3 flex items-center gap-2.5">
+                        <img src="${u.photoURL || 'https://placehold.co/32x32/7c3aed/ffffff?text=U'}" onerror="this.src='https://placehold.co/32x32/7c3aed/ffffff?text=U'" class="w-8 h-8 rounded-lg object-cover border border-okai-border">
+                        <span class="font-semibold text-white truncate max-w-[160px]">${escapeHtml(u.displayName || 'Foydalanuvchi')}</span>
+                    </td>
+                    <td class="px-5 py-3 text-slate-400 font-mono text-xs">${escapeHtml(u.email || '-')}</td>
+                    <td class="px-5 py-3 text-indigo-300 font-semibold">${u.totalMessages || 0}</td>
+                    <td class="px-5 py-3 text-amber-300 font-semibold">${u.totalEdits || 0}</td>
+                    <td class="px-5 py-3 text-slate-400 text-xs">${formatTimeAgo(u.lastLogin)}</td>
+                </tr>
+            `).join("");
+        }
+
+        function formatTimeAgo(ts) {
+            if (!ts) return "Noma'lum";
+            const diffMin = Math.floor((Date.now() - ts) / 60000);
+            if (diffMin < 1) return "Hozirgina";
+            if (diffMin < 60) return `${diffMin} daq. oldin`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} soat oldin`;
+            return new Date(ts).toLocaleDateString("uz-UZ");
+        }
+
+        // --- Navigation & View Switching ---
+        window.switchView = function(viewName) {
+            document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
+            const targetSection = document.getElementById(`view-${viewName}`);
+            if (targetSection) targetSection.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.className = "nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all bg-okai-accent/15 text-white border border-okai-accent/40";
+                } else {
+                    btn.className = "nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-white/5 hover:text-white border border-transparent";
+                }
+            });
+
+            document.getElementById("sidebarChatSection").classList.toggle("hidden", viewName !== "chat");
+
+            const titles = {
+                chat: ["AI Chat — Cheklovsiz", "Cheklovsiz rejim (Faol)"],
+                image: ["AI Rasm Generatori (DaVinci)", "Neyrotarmoq orqali cheklovsiz rasm chizish"],
+                video: ["Video Montaj Studiyasi", "Brauzerda real vaqtda kesish, filtrlar va subtitr"],
+                avatar: ["AI Avatar (HeyGen Studio)", "Rasmdan gapiruvchi video yaratish & eksport"],
+                kb: ["Bilimlar Bazasi", "AI uchun maxsus qoida va ma'lumotlar"],
+                admin: ["Statistika (Admin Panel)", "Foydalanuvchilar soni va real-time monitoring"],
+                settings: ["Sozlamalar", "Gemini API kalit va deploy konfiguratsiyasi"]
+            };
+            document.getElementById("pageTitle").textContent = titles[viewName][0];
+            document.getElementById("pageSubtitle").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${titles[viewName][1]}`;
+
+            if (viewName === "video") {
+                setTimeout(resizeEditorCanvas, 60);
+            }
+            if (viewName === "avatar") {
+                setTimeout(resizeAvatarCanvas, 60);
+            }
+            if (window.innerWidth < 1024) toggleSidebar(false);
+        };
+
+        window.toggleSidebar = function(show) {
+            const sidebar = document.getElementById("sidebar");
+            const backdrop = document.getElementById("sidebarBackdrop");
+            if (show) {
+                sidebar.classList.remove("-translate-x-full");
+                backdrop.classList.remove("hidden");
+            } else {
+                sidebar.classList.add("-translate-x-full");
+                backdrop.classList.add("hidden");
+            }
+        };
+
+        // --- AI Chat Logic ---
+        function loadSettingsAndChats() {
+            try {
+                const s = localStorage.getItem(STORAGE_SETTINGS);
+                if (s) settings = { ...settings, ...JSON.parse(s) };
+                const c = localStorage.getItem(STORAGE_CHATS);
+                if (c) chats = JSON.parse(c);
+            } catch (e) {}
+
+            document.getElementById("kbSystemPrompt").value = settings.systemPrompt || DEFAULT_PROMPT;
+            document.getElementById("kbContentInput").value = settings.knowledgeBase || "";
+            document.getElementById("settingsApiKeyInput").value = settings.apiKey || "";
+            updateKBDot();
+
+            if (chats.length === 0) createNewChat(false);
+            else activeChatId = chats[0].id;
+            renderChatHistory();
+            renderMessages();
+        }
+
+        function updateKBDot() {
+            const active = settings.knowledgeBase && settings.knowledgeBase.trim().length > 0;
+            document.getElementById("kbDot").className = active
+                ? "ml-auto w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400"
+                : "ml-auto w-2 h-2 rounded-full bg-slate-600";
+        }
+
+        window.saveKnowledgeBase = function() {
+            settings.systemPrompt = document.getElementById("kbSystemPrompt").value.trim() || DEFAULT_PROMPT;
+            settings.knowledgeBase = document.getElementById("kbContentInput").value.trim();
+            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+            updateKBDot();
+            showToast("Bilimlar bazasi saqlandi!", "success");
+        };
+
+        window.clearKBContent = function() {
+            document.getElementById("kbContentInput").value = "";
+            showToast("Matn tozalandi (Saqlash ni bosing)", "info");
+        };
+
+        window.saveGlobalSettings = function() {
+            settings.apiKey = document.getElementById("settingsApiKeyInput").value.trim();
+            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+            showToast("Sozlamalar saqlandi!", "success");
+        };
+
+        window.toggleApiKeyVisibility = function() {
+            const inp = document.getElementById("settingsApiKeyInput");
+            inp.type = inp.type === "password" ? "text" : "password";
+        };
+
+        window.handleKBFileUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const ta = document.getElementById("kbContentInput");
+                ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + `--- ${file.name} ---\n` + String(ev.target.result).slice(0, 50000);
+                showToast(`${file.name} yuklandi`, "success");
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+        };
+
+        window.createNewChat = function(switchTo = true) {
+            const chat = { id: "c_" + Date.now(), title: "Yangi suhbat", messages: [] };
+            chats.unshift(chat);
+            activeChatId = chat.id;
+            localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+            renderChatHistory();
+            renderMessages();
+            if (switchTo) switchView("chat");
+        };
+
+        window.selectChat = function(id) {
+            activeChatId = id;
+            renderChatHistory();
+            renderMessages();
+            switchView("chat");
+        };
+
+        window.deleteChat = function(e, id) {
+            e.stopPropagation();
+            chats = chats.filter(c => c.id !== id);
+            if (chats.length === 0) createNewChat(false);
+            else if (activeChatId === id) activeChatId = chats[0].id;
+            localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+            renderChatHistory();
+            renderMessages();
+        };
+
+        function renderChatHistory() {
+            document.getElementById("chatCountBadge").textContent = chats.length;
+            const list = document.getElementById("chatHistoryList");
+            list.innerHTML = chats.map(c => {
+                const active = c.id === activeChatId;
+                return `
+                    <div onclick="selectChat('${c.id}')" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer text-xs transition-all ${active ? 'bg-okai-accent/15 text-white border border-okai-accent/30 font-semibold' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent'}">
+                        <span class="truncate">${escapeHtml(c.title)}</span>
+                        <button onclick="deleteChat(event, '${c.id}')" class="opacity-0 group-hover:opacity-100 hover:text-red-400 text-slate-500 p-0.5"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                `;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function renderMessages() {
+            const chat = chats.find(c => c.id === activeChatId);
+            const wrap = document.getElementById("messagesWrapper");
+            if (!chat || chat.messages.length === 0) {
+                wrap.innerHTML = `
+                    <div class="py-6 sm:py-10 flex flex-col items-center text-center">
+                        <div class="relative mb-5 flex items-center justify-center">
+                            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden border-2 border-okai-accent/60 shadow-2xl shadow-okai-accent/30 bg-okai-surface">
+                                <img src="image_2d2632.png" onerror="this.onerror=null;this.src='https://placehold.co/200x200/7c3aed/ffffff?text=OKAI.AI'" alt="OKAI.AI Hero" class="w-full h-full object-cover">
+                            </div>
+                            <div class="absolute -bottom-2 -right-2 w-11 h-11 rounded-2xl bg-white border-2 border-okai-indigo shadow-lg overflow-hidden p-0.5">
+                                <img src="image_2d25f8.png" onerror="this.onerror=null;this.src='https://placehold.co/48x48/6366f1/ffffff?text=CV'" alt="CODEVERSE Logo" class="w-full h-full object-contain">
+                            </div>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+                            Assalomu alaykum! <span class="bg-gradient-to-r from-violet-400 to-emerald-400 bg-clip-text text-transparent">OKAI.AI</span>
+                        </h2>
+                        <p class="text-slate-400 text-sm max-w-lg mb-8"><strong>CODEVERSE</strong> brendi ostidagi cheklovsiz AI Chat (GPT), <strong>DaVinci Rasm Generatori</strong> va Video Montaj Studiyasi.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-left">
+                            ${starterPrompts.map(p => `
+                                <button onclick="useStarterPrompt(${JSON.stringify(p.prompt).replace(/"/g, '&quot;')})" class="p-4 rounded-2xl bg-okai-surface hover:bg-okai-card border border-okai-border hover:border-okai-accent/60 transition-all flex items-start gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${p.color}"><i data-lucide="${p.icon}" class="w-5 h-5"></i></div>
+                                    <div><h3 class="text-white font-semibold text-sm">${p.title}</h3><p class="text-slate-400 text-xs mt-0.5">${p.desc}</p></div>
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            wrap.innerHTML = chat.messages.map(m => {
+                if (m.role === "user") {
+                    return `
+                        <div class="flex justify-end items-start gap-3">
+                            <div class="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-3 bg-gradient-to-br from-okai-accent to-okai-indigo text-white text-sm leading-relaxed shadow-lg">
+                                ${m.imageDataUrl ? `<img src="${m.imageDataUrl}" alt="${escapeHtml(m.fileName || 'Rasm')}" class="mb-2 max-h-64 rounded-xl border border-white/20 object-contain">` : ""}
+                                ${m.fileName && !m.imageDataUrl ? `<div class="mb-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/25 text-xs"><i data-lucide="file-text" class="w-3 h-3"></i> ${escapeHtml(m.fileName)}</div>` : ""}
+                                <div class="whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-start items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-okai-accent to-okai-emerald text-white flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                        <div class="max-w-[88%] rounded-2xl rounded-tl-sm px-4 py-3 bg-okai-surface border border-okai-border text-slate-200 text-sm leading-relaxed ai-prose overflow-x-auto">
+                            ${marked.parse(m.text || "")}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Add Copy buttons to all code blocks
+            wrap.querySelectorAll("pre").forEach(pre => {
+                const btn = document.createElement("button");
+                btn.className = "absolute top-2 right-2 px-2 py-1 rounded-lg bg-okai-card hover:bg-okai-border text-[10px] font-semibold text-slate-300 transition-colors";
+                btn.textContent = "Nusxalash";
+                btn.onclick = () => copyText(pre.querySelector("code").innerText, btn);
+                pre.appendChild(btn);
+            });
+
+            lucide.createIcons();
+            const container = document.getElementById("messagesContainer");
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.useStarterPrompt = function(text) {
+            document.getElementById("userInput").value = text;
+            sendMessage();
+        };
+
+        window.sendMessage = async function() {
+            if (isGenerating) return;
+            const input = document.getElementById("userInput");
+            const text = input.value.trim();
+            if (!text && !attachedFile) return;
+
+            let chat = chats.find(c => c.id === activeChatId);
+            if (!chat) {
+                createNewChat(false);
+                chat = chats.find(c => c.id === activeChatId);
+            }
+
+            const msgText = text || (attachedFile?.isImage ? "Ushbu rasmni tahlil qilib ber." : `Faylni tahlil qil: ${attachedFile.name}`);
+            if (chat.messages.length === 0) chat.title = msgText.length > 32 ? msgText.slice(0, 32) + "..." : msgText;
+
+            chat.messages.push({
+                role: "user",
+                text: msgText,
+                fileName: attachedFile ? attachedFile.name : null,
+                fileContent: attachedFile && !attachedFile.isImage ? attachedFile.content : null,
+                imageDataUrl: attachedFile && attachedFile.isImage ? attachedFile.dataUrl : null,
+                imageBase64: attachedFile && attachedFile.isImage ? attachedFile.base64 : null,
+                imageMimeType: attachedFile && attachedFile.isImage ? attachedFile.mimeType : null
+            });
+
+            input.value = "";
+            input.style.height = "auto";
+            clearAttachment();
+            localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+            renderChatHistory();
+            renderMessages();
+
+            isGenerating = true;
+            document.getElementById("sendBtn").disabled = true;
+
+            // Typing indicator
+            const wrap = document.getElementById("messagesWrapper");
+            const typing = document.createElement("div");
+            typing.id = "typingEl";
+            typing.className = "flex items-start gap-3";
+            typing.innerHTML = `<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-okai-accent to-okai-emerald text-white flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div><div class="rounded-2xl px-4 py-3.5 bg-okai-surface border border-okai-border flex gap-1.5"><span class="w-2 h-2 rounded-full bg-okai-accent typing-dot"></span><span class="w-2 h-2 rounded-full bg-okai-indigo typing-dot"></span><span class="w-2 h-2 rounded-full bg-emerald-400 typing-dot"></span></div>`;
+            wrap.appendChild(typing);
+            lucide.createIcons();
+            document.getElementById("messagesContainer").scrollTop = document.getElementById("messagesContainer").scrollHeight;
+
+            try {
+                const reply = await callGemini(chat.messages);
+                typing.remove();
+                chat.messages.push({ role: "model", text: reply });
+                localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+                renderMessages();
+                incrementStat("totalMessages");
+            } catch (err) {
+                typing.remove();
+                chat.messages.push({ role: "model", text: `Xatolik yuz berdi: **${err.message}**. Sozlamalar bo'limidan Gemini API kalitini tekshiring.` });
+                renderMessages();
+            } finally {
+                isGenerating = false;
+                document.getElementById("sendBtn").disabled = false;
+            }
+        };
+
+        async function callGemini(historyMessages, singlePrompt = null) {
+            const apiKey = (settings.apiKey || "").trim();
+            // Agar foydalanuvchi o'z kalitini kiritmagan bo'lsa, Render backend (/api/gemini) orqali ishlaydi
+            const url = apiKey
+                ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`
+                : `/api/gemini`;
+
+            let sys = settings.systemPrompt || DEFAULT_PROMPT;
+            if (settings.knowledgeBase?.trim()) {
+                sys += `\n\n--- BILIMLAR BAZASI ---\n${settings.knowledgeBase.trim()}\n---`;
+            }
+
+            const contents = singlePrompt
+                ? [{ role: "user", parts: [{ text: singlePrompt }] }]
+                : historyMessages.map(m => {
+                    const parts = [];
+                    if (m.imageBase64 && m.imageMimeType) {
+                        parts.push({ inlineData: { mimeType: m.imageMimeType, data: m.imageBase64 } });
+                    }
+                    parts.push({ text: (m.text || "") + (m.fileContent ? `\n\n[Fayl: ${m.fileName}]\n${m.fileContent}` : "") });
+                    return {
+                        role: m.role === "user" ? "user" : "model",
+                        parts
+                    };
+                });
+
+            const resp = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents, systemInstruction: { parts: [{ text: sys }] } })
+            });
+            if (!resp.ok) {
+                const e = await resp.json().catch(() => ({}));
+                throw new Error(e?.error?.message || `HTTP ${resp.status}`);
+            }
+            const data = await resp.json();
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Javob olinmadi.";
+        }
+
+        window.handleChatFileUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const thumb = document.getElementById("attachmentImgThumb");
+            const icon = document.getElementById("attachmentFileIcon");
+
+            if (file.type && file.type.startsWith("image/")) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const dataUrl = String(ev.target.result);
+                    const base64 = dataUrl.split(",")[1];
+                    attachedFile = {
+                        isImage: true,
+                        name: file.name,
+                        mimeType: file.type,
+                        dataUrl,
+                        base64
+                    };
+                    thumb.src = dataUrl;
+                    thumb.classList.remove("hidden");
+                    icon.classList.add("hidden");
+                    document.getElementById("attachmentName").textContent = file.name;
+                    document.getElementById("attachmentPreview").classList.remove("hidden");
+                    showToast("Rasm yuklandi! Endi prompt yozib yuboring.", "success");
+                };
+                reader.readAsDataURL(file);
+            } else {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    attachedFile = {
+                        isImage: false,
+                        name: file.name,
+                        content: String(ev.target.result).slice(0, 30000)
+                    };
+                    thumb.classList.add("hidden");
+                    thumb.src = "";
+                    icon.classList.remove("hidden");
+                    document.getElementById("attachmentName").textContent = file.name;
+                    document.getElementById("attachmentPreview").classList.remove("hidden");
+                };
+                reader.readAsText(file);
+            }
+            e.target.value = "";
+        };
+
+        window.clearAttachment = function() {
+            attachedFile = null;
+            const thumb = document.getElementById("attachmentImgThumb");
+            const icon = document.getElementById("attachmentFileIcon");
+            if (thumb) { thumb.classList.add("hidden"); thumb.src = ""; }
+            if (icon) icon.classList.remove("hidden");
+            document.getElementById("attachmentPreview").classList.add("hidden");
+        };
+
+        // --- AI IMAGE GENERATOR (DAVINCI / CHATGPT STYLE) ---
+        window.setImageStylePreset = function(styleText) {
+            const inp = document.getElementById("aiImagePromptInput");
+            const cur = inp.value.trim();
+            inp.value = cur ? `${cur}, ${styleText}` : styleText;
+            inp.focus();
+        };
+
+        window.generateDaVinciImage = async function() {
+            const inp = document.getElementById("aiImagePromptInput");
+            const btn = document.getElementById("generateImageBtn");
+            const gallery = document.getElementById("aiImageGallery");
+            const emptyState = document.getElementById("aiImageEmptyState");
+            const prompt = inp.value.trim();
+            if (!prompt) {
+                showToast("Iltimos, rasm tasvirini yozing!", "error");
+                return;
+            }
+
+            if (emptyState) emptyState.remove();
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Yaratilmoqda...</span>`;
+            lucide.createIcons();
+
+            const cardId = "img_" + Date.now();
+            const card = document.createElement("div");
+            card.id = cardId;
+            card.className = "bg-okai-surface border border-okai-border rounded-3xl overflow-hidden shadow-xl flex flex-col";
+            card.innerHTML = `
+                <div class="aspect-square bg-okai-bg flex flex-col items-center justify-center gap-3 p-6 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-okai-accent/20 border border-okai-accent flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-okai-accent animate-pulse"></i>
+                    </div>
+                    <p class="text-xs text-slate-400">Neyrotarmoq rasm chizmoqda...</p>
+                </div>
+                <div class="p-3.5 border-t border-okai-border/80 text-xs text-slate-300 truncate">${escapeHtml(prompt)}</div>
+            `;
+            gallery.prepend(card);
+            lucide.createIcons();
+
+            try {
+                const apiKey = (settings.apiKey || "").trim();
+                // Agar foydalanuvchi o'z kalitini kiritmagan bo'lsa, Render backend (/api/image) orqali ishlaydi
+                const apiUrl = apiKey
+                    ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`
+                    : `/api/image`;
+                const resp = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+                    })
+                });
+                // 4. Add server.js & package.json for Render.com deployment
+                zip.file("server.js", `const express = require('express');
+const path = require('path');
+const app = express();
+app.use(express.json({ limit: '25mb' }));
+app.use(express.static(__dirname));
+
+app.post('/api/gemini', async (req, res) => {
+    try {
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) return res.status(500).json({ error: { message: 'Serverda GEMINI_API_KEY sozlanmagan!' } });
+        const url = \`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=\${apiKey}\`;
+        const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req.body) });
+        const data = await response.json();
+        return res.status(response.status).json(data);
+    } catch (err) {
+        return res.status(500).json({ error: { message: err.message } });
+    }
+});
+
+app.post('/api/image', async (req, res) => {
+    try {
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) return res.status(500).json({ error: { message: 'Serverda GEMINI_API_KEY sozlanmagan!' } });
+        const url = \`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=\${apiKey}\`;
+        const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req.body) });
+        const data = await response.json();
+        return res.status(response.status).json(data);
+    } catch (err) {
+        return res.status(500).json({ error: { message: err.message } });
+    }
+});
+
+app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(\`OKAI.AI server http://localhost:\${PORT} da ishlamoqda...\`));
+`);
+
+                zip.file("package.json", JSON.stringify({
+                    name: "okai-ai-studio",
+                    version: "1.0.0",
+                    main: "server.js",
+                    scripts: { start: "node server.js" },
+                    dependencies: { express: "^4.19.2" },
+                    engines: { node: ">=18.0.0" }
+                }, null, 2));
+
+                // 5. Add clear README.md for VS Code & Render/GitHub Pages
+                zip.file("README.md", `# OKAI.AI — CODEVERSE Edition
+
+## Fayllar tuzilmasi (VS Code & Render.com uchun)
+- \`index.html\` — Saytning asosiy HTML tuzilmasi
+- \`style.css\` — Barcha maxsus dizayn va animatsiya uslublari
+- \`app.js\` — Frontend logikasi (kalit kiritilmasa /api/gemini va /api/image ga murojaat qiladi)
+- \`server.js\` — Node.js backend (API kalitingizni maxfiy saqlaydi)
+- \`package.json\` — Render.com uchun sozlamalar
+
+## Render.com ga joylash:
+1. GitHub'ga hamma fayllarni va rasmlarni (\`image_2d2632.png\`, \`image_2d25f8.png\`) yuklang.
+2. Render.com -> New -> Web Service -> repozitoriyangizni tanlang.
+3. **Start Command**: \`node server.js\`
+4. **Environment Variables** bo'limiga qo'shing:
+   - Key: \`GEMINI_API_KEY\`
+   - Value: o'zingizning \`AIzaSy...\` kalitingiz.
+`);
+
+                // 2. Extract main app JS module into app.js
+                const moduleScript = document.querySelector('script[type="module"]');
+                const jsContent = moduleScript ? moduleScript.textContent.trim() : "";
+                zip.file("app.js", `// OKAI.AI — CODEVERSE Edition Main Logic (ES Module)\n// AI Chat, DaVinci Image Generator, Video Studio, HeyGen Avatar & Firebase\n\n${jsContent}\n`);
+
+                // 3. Build a clean index.html that links style.css and app.js
+                const clonedDoc = document.documentElement.cloneNode(true);
+                clonedDoc.querySelectorAll("head style").forEach(el => el.remove());
+                const clonedModule = clonedDoc.querySelector('script[type="module"]');
+                if (clonedModule) clonedModule.remove();
+
+                const headEl = clonedDoc.querySelector("head");
+                const cssLink = document.createElement("link");
+                cssLink.setAttribute("rel", "stylesheet");
+                cssLink.setAttribute("href", "style.css");
+                headEl.appendChild(cssLink);
+
+                const bodyEl = clonedDoc.querySelector("body");
+                const jsScript = document.createElement("script");
+                jsScript.setAttribute("type", "module");
+                jsScript.setAttribute("src", "app.js");
+                bodyEl.appendChild(jsScript);
+
+                const cleanHtml = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+                zip.file("index.html", cleanHtml);
+
+                // 4. Add Render Backend server.js
+                zip.file("server.js", `// OKAI.AI — Render.com uchun xavfsiz Backend Server
+const express = require('express');
+const path = require('path');
+const app = express();
+
+app.use(express.json({ limit: '25mb' }));
+app.use(express.static(__dirname));
+
+app.post('/api/gemini', async (req, res) => {
+    try {
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({ error: { message: 'Serverda GEMINI_API_KEY sozlanmagan!' } });
+        }
+        const url = \`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=\${apiKey}\`;
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(req.body)
+        });
+        const data = await response.json();
+        return res.status(response.status).json(data);
+    } catch (err) {
+        return res.status(500).json({ error: { message: err.message } });
+    }
+});
+
+app.post('/api/image', async (req, res) => {
+    try {
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({ error: { message: 'Serverda GEMINI_API_KEY sozlanmagan!' } });
+        }
+        const url = \`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=\${apiKey}\`;
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(req.body)
+        });
+        const data = await response.json();
+        return res.status(response.status).json(data);
+    } catch (err) {
+        return res.status(500).json({ error: { message: err.message } });
+    }
+});
+
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(\`OKAI.AI server http://localhost:\${PORT} da ishlamoqda...\`));
+`);
+
+                // 5. Add package.json for Render
+                zip.file("package.json", JSON.stringify({
+                    name: "okai-ai-studio",
+                    version: "1.0.0",
+                    description: "OKAI.AI — Cheklovsiz AI Yordamchi & Video Montaj Studiyasi",
+                    main: "server.js",
+                    scripts: { start: "node server.js" },
+                    dependencies: { express: "^4.19.2" },
+                    engines: { node: ">=18.0.0" }
+                }, null, 2));
+
+                // 6. Add clear README.md for VS Code & Render.com
+                zip.file("README.md", `# OKAI.AI — CODEVERSE Edition (Full-Stack)
+
+## Fayllar tuzilmasi
+- \`index.html\` — Saytning asosiy HTML tuzilmasi
+- \`style.css\` — Dizayn va animatsiya uslublari
+- \`app.js\` — Frontend logikasi (AI Chat, DaVinci Rasm, Video Montaj, HeyGen Avatar)
+- \`server.js\` — Render.com uchun xavfsiz Node.js backend server
+- \`package.json\` — Server kutubxonalari
+
+## VS Code va Render.com ga joylash:
+1. ZIP arxivni ochib, \`image_2d2632.png\` va \`image_2d25f8.png\` rasmlarini shu papkaga joylang.
+2. GitHub'ga yuklang.
+3. Render.com → New Web Service → **Start Command:** \`node server.js\`
+4. **Environment Variables:** Key: \`GEMINI_API_KEY\`, Value: sizning \`AIzaSy...\` kalitingiz.
+`);
+
+                const blob = await zip.generateAsync({ type: "blob" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "okai-ai-render-vscode.zip";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 1500);
+                showToast("To'liq ZIP (index.html, style.css, app.js, server.js, package.json) yuklab olindi!", "success");
+            } catch (err) {
+                showToast("ZIP yaratishda xatolik: " + err.message, "error");
+            }
+        };
+
+        // --- VIDEO EDITOR STUDIO ---
+        const videoEl = document.getElementById("sourceVideo");
+        const canvasEl = document.getElementById("editorCanvas");
+        const ctx = canvasEl.getContext("2d");
+        const bgAudio = document.getElementById("bgAudioElement");
+
+        let isDemoMode = true;
+        let isPlaying = false;
+        let demoTime = 0;
+        let demoDuration = 10;
+        let trimStart = 0;
+        let trimEnd = 10;
+        let playbackSpeed = 1;
+        let filterPreset = "none";
+        let brightness = 100;
+        let contrast = 100;
+        let lastFrameTs = 0;
+
+        function resizeEditorCanvas() {
+            canvasEl.width = 1280;
+            canvasEl.height = 720;
+        }
+        resizeEditorCanvas();
+        window.addEventListener("resize", resizeEditorCanvas);
+
+        window.loadDemoCanvasVideo = function() {
+            isDemoMode = true;
+            isPlaying = false;
+            videoEl.pause();
+            videoEl.removeAttribute("src");
+            demoTime = 0;
+            demoDuration = 10;
+            document.getElementById("videoFileNameLabel").textContent = "Demo Canvas Video";
+            syncTrimSliders(10);
+            updatePlayBtnUI();
+            showToast("Demo video yuklandi", "info");
+        };
+
+        window.handleVideoUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            isDemoMode = false;
+            videoEl.src = url;
+            videoEl.onloadedmetadata = () => {
+                document.getElementById("videoFileNameLabel").textContent = file.name;
+                syncTrimSliders(videoEl.duration || 10);
+                videoEl.currentTime = 0;
+                isPlaying = false;
+                updatePlayBtnUI();
+                showToast(`Video yuklandi: ${file.name}`, "success");
+            };
+            e.target.value = "";
+        };
+
+        window.handleAudioUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            bgAudio.src = URL.createObjectURL(file);
+            bgAudio.volume = parseFloat(document.getElementById("audioVolSlider").value);
+            document.getElementById("audioFileLabel").textContent = file.name;
+            showToast(`Audio ulandi: ${file.name}`, "success");
+        };
+
+        window.updateAudioVolume = function() {
+            const v = parseFloat(document.getElementById("audioVolSlider").value);
+            bgAudio.volume = v;
+            document.getElementById("audioVolVal").textContent = Math.round(v * 100) + "%";
+        };
+
+        function syncTrimSliders(dur) {
+            const s1 = document.getElementById("trimStartSlider");
+            const s2 = document.getElementById("trimEndSlider");
+            s1.max = dur.toFixed(1);
+            s2.max = dur.toFixed(1);
+            s1.value = 0;
+            s2.value = dur.toFixed(1);
+            trimStart = 0;
+            trimEnd = dur;
+            document.getElementById("durationLabel").textContent = formatSec(dur);
+            updateTrimControls();
+        }
+
+        window.updateTrimControls = function() {
+            let s = parseFloat(document.getElementById("trimStartSlider").value);
+            let e = parseFloat(document.getElementById("trimEndSlider").value);
+            if (s >= e - 0.5) { s = Math.max(0, e - 0.5); document.getElementById("trimStartSlider").value = s; }
+            trimStart = s;
+            trimEnd = e;
+            const dur = isDemoMode ? demoDuration : (videoEl.duration || 10);
+            document.getElementById("trimStartVal").textContent = s.toFixed(1) + "s";
+            document.getElementById("trimEndVal").textContent = e.toFixed(1) + "s";
+            document.getElementById("trimRangeText").textContent = `${s.toFixed(1)}s — ${e.toFixed(1)}s`;
+            const hl = document.getElementById("timelineHighlight");
+            hl.style.left = (s / dur * 100) + "%";
+            hl.style.width = ((e - s) / dur * 100) + "%";
+        };
+
+        window.setPlaybackSpeed = function(spd) {
+            playbackSpeed = spd;
+            if (!isDemoMode) videoEl.playbackRate = spd;
+            document.querySelectorAll(".speed-btn").forEach(b => {
+                b.className = parseFloat(b.dataset.speed) === spd
+                    ? "speed-btn py-1.5 rounded-lg bg-okai-accent border border-okai-accent text-xs font-semibold text-white"
+                    : "speed-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300 hover:border-okai-accent";
+            });
+        };
+
+        window.setFilterPreset = function(preset) {
+            filterPreset = preset;
+            document.querySelectorAll(".filter-btn").forEach(b => {
+                b.className = b.dataset.filter === preset
+                    ? "filter-btn py-1.5 rounded-lg bg-okai-accent border border-okai-accent text-xs font-semibold text-white"
+                    : "filter-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-xs font-semibold text-slate-300";
+            });
+        };
+
+        window.updateFilterValues = function() {
+            brightness = parseInt(document.getElementById("brightnessSlider").value);
+            contrast = parseInt(document.getElementById("contrastSlider").value);
+            document.getElementById("brightnessVal").textContent = brightness + "%";
+            document.getElementById("contrastVal").textContent = contrast + "%";
+        };
+
+        function getCanvasFilterString() {
+            let base = `brightness(${brightness}%) contrast(${contrast}%)`;
+            if (filterPreset === "bw") base += " grayscale(100%)";
+            else if (filterPreset === "cinematic") base += " contrast(120%) saturate(115%) sepia(18%)";
+            else if (filterPreset === "vivid") base += " saturate(165%)";
+            else if (filterPreset === "warm") base += " sepia(35%) saturate(130%)";
+            else if (filterPreset === "cool") base += " hue-rotate(185deg) saturate(85%)";
+            return base;
+        }
+
+        window.toggleVideoPlay = function() {
+            isPlaying = !isPlaying;
+            if (!isDemoMode) {
+                if (isPlaying) {
+                    if (videoEl.currentTime < trimStart || videoEl.currentTime >= trimEnd) videoEl.currentTime = trimStart;
+                    videoEl.playbackRate = playbackSpeed;
+                    videoEl.play().catch(() => {});
+                } else {
+                    videoEl.pause();
+                }
+            }
+            if (bgAudio.src) {
+                if (isPlaying) bgAudio.play().catch(() => {});
+                else bgAudio.pause();
+            }
+            updatePlayBtnUI();
+        };
+
+        window.seekVideoToTrimStart = function() {
+            if (isDemoMode) demoTime = trimStart;
+            else videoEl.currentTime = trimStart;
+        };
+
+        function updatePlayBtnUI() {
+            const btn = document.getElementById("playPauseBtn");
+            btn.innerHTML = isPlaying
+                ? `<i data-lucide="pause" class="w-4 h-4"></i> <span>To'xtatish</span>`
+                : `<i data-lucide="play" class="w-4 h-4"></i> <span>Ijro</span>`;
+            lucide.createIcons();
+        }
+
+        function renderEditorLoop(ts) {
+            const dt = lastFrameTs ? (ts - lastFrameTs) / 1000 : 0.016;
+            lastFrameTs = ts;
+
+            const dur = isDemoMode ? demoDuration : (videoEl.duration || 10);
+            if (isPlaying) {
+                if (isDemoMode) {
+                    demoTime += dt * playbackSpeed;
+                    if (demoTime >= trimEnd) { demoTime = trimStart; }
+                } else if (videoEl.currentTime >= trimEnd) {
+                    videoEl.currentTime = trimStart;
+                }
+            }
+
+            const cur = isDemoMode ? demoTime : (videoEl.currentTime || 0);
+            document.getElementById("currentTimeLabel").textContent = formatSec(cur);
+            document.getElementById("timelinePlayhead").style.left = Math.min(100, (cur / dur) * 100) + "%";
+
+            // Draw frame
+            ctx.save();
+            ctx.filter = getCanvasFilterString();
+            if (isDemoMode) {
+                const grad = ctx.createLinearGradient(0, 0, canvasEl.width, canvasEl.height);
+                grad.addColorStop(0, `hsl(${(cur * 28 + 250) % 360}, 65%, 22%)`);
+                grad.addColorStop(1, `hsl(${(cur * 28 + 160) % 360}, 65%, 14%)`);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+
+                // Animated geometric rings
+                ctx.strokeStyle = "rgba(124, 58, 237, 0.45)";
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(canvasEl.width / 2, canvasEl.height / 2, 120 + Math.sin(cur * 2.5) * 35, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = "rgba(255,255,255,0.9)";
+                ctx.font = "bold 46px Inter, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("OKAI.AI VIDEO STUDIO", canvasEl.width / 2, canvasEl.height / 2 - 10);
+                ctx.fillStyle = "rgba(16,185,129,0.95)";
+                ctx.font = "600 22px Inter, sans-serif";
+                ctx.fillText(`Demo Canvas • ${cur.toFixed(1)}s`, canvasEl.width / 2, canvasEl.height / 2 + 34);
+            } else if (videoEl.readyState >= 2) {
+                ctx.fillStyle = "#000";
+                ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+                ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+            }
+            ctx.restore();
+
+            // Draw Subtitle / Text Overlay
+            const overlayText = document.getElementById("overlayTextInput").value.trim();
+            if (overlayText) {
+                const color = document.getElementById("overlayColorInput").value;
+                const size = parseInt(document.getElementById("overlaySizeSlider").value) * 1.4;
+                const posY = (parseInt(document.getElementById("overlayPosSlider").value) / 100) * canvasEl.height;
+
+                ctx.save();
+                ctx.font = `800 ${size}px Inter, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                const metrics = ctx.measureText(overlayText);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+                ctx.fillRect(canvasEl.width / 2 - metrics.width / 2 - 24, posY - size * 0.72, metrics.width + 48, size * 1.44);
+                ctx.fillStyle = color;
+                ctx.fillText(overlayText, canvasEl.width / 2, posY);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(renderEditorLoop);
+        }
+
+        // Export Edited Video using MediaRecorder
+        window.exportEditedVideo = async function() {
+            const overlay = document.getElementById("exportProgressOverlay");
+            const bar = document.getElementById("exportProgressBar");
+            const status = document.getElementById("exportStatusText");
+            overlay.classList.remove("hidden");
+            bar.style.width = "0%";
+            status.textContent = "Tayyorlanmoqda... 0%";
+
+            try {
+                if (typeof MediaRecorder === "undefined" || !canvasEl.captureStream) {
+                    throw new Error("Brauzeringiz video eksportini (MediaRecorder) qo'llab-quvvatlamaydi. Chrome yoki Edge da sinab ko'ring.");
+                }
+
+                const stream = canvasEl.captureStream(30);
+                // Safe codec selection for maximum browser compatibility
+                let options = {};
+                if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
+                    options = { mimeType: "video/webm;codecs=vp9" };
+                } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
+                    options = { mimeType: "video/webm;codecs=vp8" };
+                } else if (MediaRecorder.isTypeSupported("video/webm")) {
+                    options = { mimeType: "video/webm" };
+                }
+
+                const recorder = new MediaRecorder(stream, options);
+                const chunks = [];
+                recorder.ondataavailable = e => {
+                    if (e.data && e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    try {
+                        if (chunks.length === 0) {
+                            throw new Error("Video bo'lagi yozib olinmadi. Qayta urinib ko'ring.");
+                        }
+                        const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.style.display = "none";
+                        a.href = url;
+                        a.download = `okai-ai-montaj-${Date.now()}.webm`;
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => {
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                        }, 1500);
+                        overlay.classList.add("hidden");
+                        incrementStat("totalEdits");
+                        showToast("Video muvaffaqiyatli yuklab olindi!", "success");
+                    } catch (stopErr) {
+                        overlay.classList.add("hidden");
+                        showToast("Saqlashda xatolik: " + stopErr.message, "error");
+                    }
+                };
+
+                recorder.onerror = (ev) => {
+                    overlay.classList.add("hidden");
+                    showToast("Yozishda xatolik: " + (ev.error?.message || "Noma'lum xato"), "error");
+                };
+
+                seekVideoToTrimStart();
+                isPlaying = true;
+                if (!isDemoMode) {
+                    videoEl.playbackRate = playbackSpeed;
+                    await videoEl.play().catch(() => {});
+                }
+                if (bgAudio.src) {
+                    bgAudio.currentTime = 0;
+                    await bgAudio.play().catch(() => {});
+                }
+                updatePlayBtnUI();
+                recorder.start(200);
+
+                const segmentMs = Math.max(1500, ((trimEnd - trimStart) / playbackSpeed) * 1000);
+                const startTs = Date.now();
+                const timer = setInterval(() => {
+                    const pct = Math.min(100, Math.round(((Date.now() - startTs) / segmentMs) * 100));
+                    bar.style.width = pct + "%";
+                    status.textContent = `Eksport qilinmoqda... ${pct}%`;
+                    if (pct >= 100) {
+                        clearInterval(timer);
+                        isPlaying = false;
+                        if (!isDemoMode) videoEl.pause();
+                        if (bgAudio.src) bgAudio.pause();
+                        updatePlayBtnUI();
+                        if (recorder.state !== "inactive") recorder.stop();
+                    }
+                }, 100);
+            } catch (err) {
+                overlay.classList.add("hidden");
+                showToast("Eksportda xatolik: " + err.message, "error");
+            }
+        };
+
+        window.generateVideoScript = async function() {
+            const inp = document.getElementById("aiVideoPromptInput");
+            const box = document.getElementById("aiVideoResultBox");
+            const btn = document.getElementById("aiVideoGenBtn");
+            const prompt = inp.value.trim();
+            if (!prompt) return;
+
+            btn.disabled = true;
+            box.classList.remove("hidden");
+            box.innerHTML = "<p class='text-slate-400'>AI ssenariy tayyorlamoqda...</p>";
+            try {
+                const res = await callGemini([], `Video montaj uchun qisqa, viral ssenariy va subtitr matnlarini o'zbek tilida yozib ber: ${prompt}`);
+                box.innerHTML = marked.parse(res);
+                incrementStat("totalMessages");
+            } catch (e) {
+                box.innerHTML = `<p class='text-red-400'>Xatolik: ${e.message}</p>`;
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // --- AI AVATAR (HEYGEN STYLE) STUDIO ---
+        const avatarCanvas = document.getElementById("avatarCanvas");
+        const aCtx = avatarCanvas.getContext("2d");
+        const avatarAudioEl = document.getElementById("avatarAudioEl");
+
+        let avatarAspect = "16:9";
+        let avatarPresetIdx = 0;
+        let avatarCustomImg = null;
+        let avatarVoiceMode = "tts";
+        let avatarPlaying = false;
+        let avatarStartTime = 0;
+        let avatarDurationSec = 6;
+        let avatarMediaRecorder = null;
+        let avatarMicChunks = [];
+        let avatarMicRecording = false;
+        let avatarAudioCtx = null;
+        let avatarAnalyser = null;
+        let avatarAudioData = null;
+
+        const avatarPresets = [
+            { name: "Jasur", role: "Biznes", bg1: "#1e1b4b", bg2: "#4c1d95", accent: "#a78bfa", skin: "#f1c27d", hair: "#1f2937", shirt: "#4f46e5" },
+            { name: "Madina", role: "Yangiliklar", bg1: "#064e3b", bg2: "#0f766e", accent: "#34d399", skin: "#f5cba7", hair: "#3e2723", shirt: "#059669" },
+            { name: "Kreativ AI", role: "Texno", bg1: "#451a03", bg2: "#9a3412", accent: "#fbbf24", skin: "#e0ac69", hair: "#111827", shirt: "#d97706" },
+            { name: "Studio X", role: "Podkast", bg1: "#4c0519", bg2: "#881337", accent: "#fb7185", skin: "#f1c27d", hair: "#4a044e", shirt: "#e11d48" }
+        ];
+
+        function populateAvatarVoices() {
+            const sel = document.getElementById("avatarVoiceSelect");
+            if (!("speechSynthesis" in window)) return;
+            const voices = speechSynthesis.getVoices();
+            sel.innerHTML = voices.slice(0, 12).map((v, i) => `<option value="${i}">${escapeHtml(v.name)} (${v.lang})</option>`).join("") || `<option value="">Standart ovoz</option>`;
+        }
+        if ("speechSynthesis" in window) {
+            populateAvatarVoices();
+            speechSynthesis.onvoiceschanged = populateAvatarVoices;
+        }
+
+        function resizeAvatarCanvas() {
+            if (avatarAspect === "16:9") { avatarCanvas.width = 1280; avatarCanvas.height = 720; }
+            else if (avatarAspect === "9:16") { avatarCanvas.width = 720; avatarCanvas.height = 1280; }
+            else { avatarCanvas.width = 960; avatarCanvas.height = 960; }
+        }
+        resizeAvatarCanvas();
+
+        window.setAvatarAspect = function(ar) {
+            avatarAspect = ar;
+            resizeAvatarCanvas();
+            document.querySelectorAll(".avatar-ar-btn").forEach(b => {
+                b.className = b.dataset.ar === ar
+                    ? "avatar-ar-btn px-2.5 py-1 rounded-lg bg-okai-accent text-white text-[11px] font-bold"
+                    : "avatar-ar-btn px-2.5 py-1 rounded-lg bg-okai-card text-slate-300 border border-okai-border text-[11px] font-semibold";
+            });
+        };
+
+        window.selectAvatarPreset = function(idx) {
+            avatarPresetIdx = idx;
+            avatarCustomImg = null;
+            document.querySelectorAll(".avatar-preset-btn").forEach(b => {
+                b.className = parseInt(b.dataset.preset) === idx
+                    ? "avatar-preset-btn p-2 rounded-2xl bg-okai-accent/15 border border-okai-accent text-left flex items-center gap-2.5 transition-all"
+                    : "avatar-preset-btn p-2 rounded-2xl bg-okai-card border border-okai-border text-left flex items-center gap-2.5 transition-all";
+            });
+        };
+
+        window.handleAvatarImageUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const img = new Image();
+            img.onload = () => {
+                avatarCustomImg = img;
+                showToast("Avatar rasmi yuklandi!", "success");
+            };
+            img.src = URL.createObjectURL(file);
+            e.target.value = "";
+        };
+
+        window.setAvatarVoiceMode = function(mode) {
+            avatarVoiceMode = mode;
+            document.querySelectorAll(".avatar-vmode-btn").forEach(b => {
+                b.className = b.dataset.vmode === mode
+                    ? "avatar-vmode-btn py-1.5 rounded-lg bg-okai-accent text-white text-[11px] font-bold"
+                    : "avatar-vmode-btn py-1.5 rounded-lg bg-okai-card border border-okai-border text-slate-300 text-[11px] font-semibold";
+            });
+            document.getElementById("avatarTtsControls").classList.toggle("hidden", mode !== "tts");
+            document.getElementById("avatarFileControls").classList.toggle("hidden", mode !== "file");
+            document.getElementById("avatarMicControls").classList.toggle("hidden", mode !== "mic");
+        };
+
+        function setupAudioAnalyser() {
+            if (avatarAudioCtx || !avatarAudioEl.src) return;
+            try {
+                avatarAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const src = avatarAudioCtx.createMediaElementSource(avatarAudioEl);
+                avatarAnalyser = avatarAudioCtx.createAnalyser();
+                avatarAnalyser.fftSize = 64;
+                src.connect(avatarAnalyser);
+                avatarAnalyser.connect(avatarAudioCtx.destination);
+                avatarAudioData = new Uint8Array(avatarAnalyser.frequencyBinCount);
+            } catch (e) {}
+        }
+
+        window.handleAvatarAudioUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            avatarAudioEl.src = URL.createObjectURL(file);
+            document.getElementById("avatarAudioFileName").textContent = file.name;
+            avatarAudioEl.onloadedmetadata = () => {
+                avatarDurationSec = Math.max(2, avatarAudioEl.duration || 6);
+                setupAudioAnalyser();
+            };
+            showToast(`Audio ulandi: ${file.name}`, "success");
+            e.target.value = "";
+        };
+
+        window.toggleAvatarMicRecording = async function() {
+            const btn = document.getElementById("avatarMicBtn");
+            const st = document.getElementById("avatarMicStatus");
+            if (!avatarMicRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    avatarMicChunks = [];
+                    avatarMediaRecorder = new MediaRecorder(stream);
+                    avatarMediaRecorder.ondataavailable = e => avatarMicChunks.push(e.data);
+                    avatarMediaRecorder.onstop = () => {
+                        const blob = new Blob(avatarMicChunks, { type: "audio/webm" });
+                        avatarAudioEl.src = URL.createObjectURL(blob);
+                        st.textContent = "Ovoz yozib olindi! Tayyor.";
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    avatarMediaRecorder.start();
+                    avatarMicRecording = true;
+                    btn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i> <span>To'xtatish</span>`;
+                    st.textContent = "Yozilmoqda...";
+                    lucide.createIcons();
+                } catch (e) {
+                    showToast("Mikrofonga ruxsat berilmadi", "error");
+                }
+            } else {
+                avatarMediaRecorder?.stop();
+                avatarMicRecording = false;
+                btn.innerHTML = `<i data-lucide="mic" class="w-4 h-4"></i> <span>Qayta yozish</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        window.generateAvatarScriptAI = async function() {
+            const btn = document.getElementById("avatarAiScriptBtn");
+            const inp = document.getElementById("avatarScriptInput");
+            const topic = inp.value.trim() || "OKAI.AI yangi avlod sun'iy intellekt platformasi";
+            btn.disabled = true;
+            btn.textContent = "Yozilmoqda...";
+            try {
+                const text = await callGemini([], `HeyGen uslubidagi gapiruvchi video avatar uchun o'zbek tilida juda qisqa, jonli va ta'sirli 2-3 gaplik ssenariy yoz (faqat aytiladigan matnni qaytar): ${topic}`);
+                inp.value = text.replace(/\*\*/g, "").trim();
+                showToast("AI ssenariy tayyor!", "success");
+                incrementStat("totalMessages");
+            } catch (e) {
+                showToast("Xatolik: " + e.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-3 h-3"></i> Gemini AI bilan yozish`;
+                lucide.createIcons();
+            }
+        };
+
+        window.toggleAvatarPreview = function() {
+            if (avatarPlaying) { stopAvatarPreview(); return; }
+            const script = document.getElementById("avatarScriptInput").value.trim();
+            avatarDurationSec = Math.max(4, Math.ceil((script.split(/\s+/).length || 6) * 0.48));
+            avatarStartTime = performance.now();
+            avatarPlaying = true;
+            document.getElementById("avatarStatusBadge").textContent = "Ijro etilmoqda";
+            document.getElementById("avatarPlayBtn").innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i> <span>To'xtatish</span>`;
+            lucide.createIcons();
+
+            if (avatarVoiceMode === "tts" && "speechSynthesis" in window && script) {
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(script);
+                u.rate = parseFloat(document.getElementById("avatarRateSlider").value);
+                u.pitch = parseFloat(document.getElementById("avatarPitchSlider").value);
+                const voices = speechSynthesis.getVoices();
+                const vi = document.getElementById("avatarVoiceSelect").value;
+                if (vi !== "" && voices[vi]) u.voice = voices[vi];
+                u.onend = () => { if (avatarPlaying) stopAvatarPreview(); };
+                speechSynthesis.speak(u);
+            } else if ((avatarVoiceMode === "file" || avatarVoiceMode === "mic") && avatarAudioEl.src) {
+                setupAudioAnalyser();
+                avatarAudioEl.currentTime = 0;
+                avatarAudioEl.play().catch(() => {});
+                avatarAudioEl.onended = () => { if (avatarPlaying) stopAvatarPreview(); };
+            }
+        };
+
+        window.stopAvatarPreview = function() {
+            avatarPlaying = false;
+            if ("speechSynthesis" in window) speechSynthesis.cancel();
+            avatarAudioEl.pause();
+            document.getElementById("avatarStatusBadge").textContent = "Tayyor";
+            document.getElementById("avatarPlayBtn").innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> <span>Jonli Ko'rish</span>`;
+            lucide.createIcons();
+        };
+
+        window.sendAvatarToVideoStudio = function() {
+            const script = document.getElementById("avatarScriptInput").value.trim();
+            if (script) document.getElementById("overlayTextInput").value = script.slice(0, 60);
+            switchView("video");
+            showToast("Ssenariy Video Montaj Studiyasiga yuborildi!", "success");
+        };
+
+        function drawStylizedAvatar(ctx, cx, cy, size, preset, speakLevel, t) {
+            // Head nod & breathing
+            const breathY = Math.sin(t * 2.2) * (size * 0.015);
+            const nod = speakLevel * Math.sin(t * 9) * 0.035;
+            ctx.save();
+            ctx.translate(cx, cy + breathY);
+            ctx.rotate(nod);
+
+            // Shoulders
+            ctx.fillStyle = preset.shirt;
+            ctx.beginPath();
+            ctx.ellipse(0, size * 0.44, size * 0.36, size * 0.24, 0, Math.PI, 0, false);
+            ctx.fill();
+
+            // Neck
+            ctx.fillStyle = preset.skin;
+            ctx.fillRect(-size * 0.08, size * 0.16, size * 0.16, size * 0.14);
+
+            // Hair back
+            ctx.fillStyle = preset.hair;
+            ctx.beginPath();
+            ctx.arc(0, -size * 0.04, size * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Face
+            ctx.fillStyle = preset.skin;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, size * 0.2, size * 0.24, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eyes
+            const blink = Math.sin(t * 1.4) > 0.985 ? 0.15 : 1;
+            ctx.fillStyle = "#111827";
+            ctx.beginPath(); ctx.ellipse(-size * 0.07, -size * 0.04, size * 0.022, size * 0.022 * blink, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(size * 0.07, -size * 0.04, size * 0.022, size * 0.022 * blink, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Animated Lip-Sync Mouth
+            const mouthOpen = 4 + speakLevel * (size * 0.075);
+            ctx.fillStyle = "#7f1d1d";
+            ctx.beginPath();
+            ctx.ellipse(0, size * 0.1, size * 0.055, mouthOpen, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderAvatarLoop(ts) {
+            const t = ts / 1000;
+            const w = avatarCanvas.width;
+            const h = avatarCanvas.height;
+            const preset = avatarPresets[avatarPresetIdx];
+
+            let speakLevel = 0;
+            if (avatarPlaying) {
+                if (avatarAnalyser && avatarAudioData && (avatarVoiceMode === "file" || avatarVoiceMode === "mic")) {
+                    avatarAnalyser.getByteFrequencyData(avatarAudioData);
+                    const avg = avatarAudioData.reduce((a, b) => a + b, 0) / avatarAudioData.length;
+                    speakLevel = Math.min(1, avg / 110);
+                } else {
+                    speakLevel = Math.abs(Math.sin(t * 8.5)) * 0.75 + Math.abs(Math.sin(t * 13.2)) * 0.25;
+                }
+            }
+
+            // Camera motion
+            const motion = document.getElementById("avatarMotionSelect").value;
+            let scale = 1, panX = 0;
+            if (motion === "zoom") scale = 1 + (Math.sin(t * 0.5) * 0.5 + 0.5) * 0.08;
+            else if (motion === "sway") { scale = 1.04; panX = Math.sin(t * 0.9) * 18; }
+            else if (motion === "pan") { scale = 1.06; panX = Math.sin(t * 0.45) * 28; }
+
+            // Background
+            const bgGrad = aCtx.createLinearGradient(0, 0, w, h);
+            bgGrad.addColorStop(0, preset.bg1);
+            bgGrad.addColorStop(1, preset.bg2);
+            aCtx.fillStyle = bgGrad;
+            aCtx.fillRect(0, 0, w, h);
+
+            // Soft Studio Blur Glow
+            const blurVal = parseInt(document.getElementById("avatarBlurSlider").value);
+            aCtx.save();
+            aCtx.filter = `blur(${blurVal + 20}px)`;
+            aCtx.fillStyle = preset.accent;
+            aCtx.globalAlpha = 0.28 + speakLevel * 0.22;
+            aCtx.beginPath();
+            aCtx.arc(w / 2, h / 2, Math.min(w, h) * 0.36, 0, Math.PI * 2);
+            aCtx.fill();
+            aCtx.restore();
+
+            // Avatar / Uploaded Image
+            aCtx.save();
+            aCtx.translate(w / 2 + panX, h / 2);
+            aCtx.scale(scale, scale);
+            if (avatarCustomImg) {
+                const imgAspect = avatarCustomImg.width / avatarCustomImg.height;
+                const drawH = Math.min(w, h) * 0.88;
+                const drawW = drawH * imgAspect;
+                aCtx.save();
+                aCtx.beginPath();
+                aCtx.arc(0, -drawH * 0.04, Math.min(drawW, drawH) * 0.48, 0, Math.PI * 2);
+                aCtx.clip();
+                aCtx.drawImage(avatarCustomImg, -drawW / 2, -drawH / 2, drawW, drawH);
+                aCtx.restore();
+                // Reactive glow ring around portrait
+                aCtx.strokeStyle = preset.accent;
+                aCtx.lineWidth = 4 + speakLevel * 10;
+                aCtx.globalAlpha = 0.45 + speakLevel * 0.5;
+                aCtx.beginPath();
+                aCtx.arc(0, -drawH * 0.04, Math.min(drawW, drawH) * 0.49, 0, Math.PI * 2);
+                aCtx.stroke();
+            } else {
+                drawStylizedAvatar(aCtx, 0, h * 0.04, Math.min(w, h) * 0.72, preset, speakLevel, t);
+            }
+            aCtx.restore();
+
+            // Vignette
+            const vig = parseInt(document.getElementById("avatarVigSlider").value) / 100;
+            if (vig > 0) {
+                const vGrad = aCtx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.7);
+                vGrad.addColorStop(0, "rgba(0,0,0,0)");
+                vGrad.addColorStop(1, `rgba(0,0,0,${vig})`);
+                aCtx.fillStyle = vGrad;
+                aCtx.fillRect(0, 0, w, h);
+            }
+
+            // Audio-reactive Lip-Sync Pulse Bar
+            if (avatarPlaying || speakLevel > 0.05) {
+                const barCount = 12;
+                const barW = 8, gap = 6;
+                const totalW = barCount * (barW + gap);
+                aCtx.fillStyle = preset.accent;
+                for (let i = 0; i < barCount; i++) {
+                    const bh = 8 + Math.abs(Math.sin(t * 10 + i * 0.7)) * (28 * speakLevel + 6);
+                    aCtx.fillRect(w / 2 - totalW / 2 + i * (barW + gap), h - (avatarAspect === "9:16" ? 210 : 125) - bh / 2, barW, bh);
+                }
+            }
+
+            // Synced Subtitles
+            const subStyle = document.getElementById("avatarSubStyleSelect").value;
+            const script = document.getElementById("avatarScriptInput").value.trim();
+            if (subStyle !== "off" && script) {
+                const words = script.split(/\s+/);
+                const elapsed = avatarPlaying ? (performance.now() - avatarStartTime) / 1000 : 0;
+                const prog = Math.min(0.99, elapsed / Math.max(1, avatarDurationSec));
+                const wordIdx = Math.floor(prog * words.length);
+                const chunkStart = Math.floor(wordIdx / 5) * 5;
+                const lineText = words.slice(chunkStart, chunkStart + 5).join(" ");
+
+                const fontSize = avatarAspect === "9:16" ? 38 : 34;
+                aCtx.save();
+                aCtx.font = `800 ${fontSize}px Inter, sans-serif`;
+                aCtx.textAlign = "center";
+                aCtx.textBaseline = "middle";
+                const subY = h - (avatarAspect === "9:16" ? 130 : 65);
+
+                if (subStyle === "classic") {
+                    const mw = aCtx.measureText(lineText).width;
+                    aCtx.fillStyle = "rgba(0,0,0,0.68)";
+                    aCtx.fillRect(w / 2 - mw / 2 - 22, subY - fontSize * 0.72, mw + 44, fontSize * 1.44);
+                    aCtx.fillStyle = "#ffffff";
+                } else if (subStyle === "neon") {
+                    aCtx.shadowColor = preset.accent;
+                    aCtx.shadowBlur = 18;
+                    aCtx.fillStyle = "#f8fafc";
+                } else {
+                    aCtx.lineWidth = 6;
+                    aCtx.strokeStyle = "rgba(0,0,0,0.85)";
+                    aCtx.strokeText(lineText, w / 2, subY);
+                    aCtx.fillStyle = "#fde047";
+                }
+                aCtx.fillText(lineText, w / 2, subY);
+                aCtx.restore();
+            }
+
+            requestAnimationFrame(renderAvatarLoop);
+        }
+
+        window.exportAvatarVideo = async function() {
+            const overlay = document.getElementById("avatarExportOverlay");
+            const bar = document.getElementById("avatarExportProgressBar");
+            const status = document.getElementById("avatarExportStatusText");
+            overlay.classList.remove("hidden");
+            bar.style.width = "0%";
+            status.textContent = "Tayyorlanmoqda... 0%";
+
+            try {
+                if (typeof MediaRecorder === "undefined" || !avatarCanvas.captureStream) {
+                    throw new Error("Brauzeringiz video eksportini (MediaRecorder) qo'llab-quvvatlamaydi. Chrome yoki Edge da sinab ko'ring.");
+                }
+
+                const stream = avatarCanvas.captureStream(30);
+                // Safe codec selection for maximum browser compatibility
+                let options = {};
+                if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
+                    options = { mimeType: "video/webm;codecs=vp9" };
+                } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
+                    options = { mimeType: "video/webm;codecs=vp8" };
+                } else if (MediaRecorder.isTypeSupported("video/webm")) {
+                    options = { mimeType: "video/webm" };
+                }
+
+                const recorder = new MediaRecorder(stream, options);
+                const chunks = [];
+                recorder.ondataavailable = e => {
+                    if (e.data && e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    try {
+                        if (chunks.length === 0) {
+                            throw new Error("Avatar video bo'lagi yozib olinmadi. Qayta urinib ko'ring.");
+                        }
+                        const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.style.display = "none";
+                        a.href = url;
+                        a.download = `okai-ai-avatar-${Date.now()}.webm`;
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => {
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                        }, 1500);
+                        overlay.classList.add("hidden");
+                        stopAvatarPreview();
+                        incrementStat("totalEdits");
+                        showToast("AI Avatar video yuklab olindi!", "success");
+                    } catch (stopErr) {
+                        overlay.classList.add("hidden");
+                        showToast("Saqlashda xatolik: " + stopErr.message, "error");
+                    }
+                };
+
+                recorder.onerror = (ev) => {
+                    overlay.classList.add("hidden");
+                    stopAvatarPreview();
+                    showToast("Yozishda xatolik: " + (ev.error?.message || "Noma'lum xato"), "error");
+                };
+
+                if (avatarPlaying) stopAvatarPreview();
+                toggleAvatarPreview();
+                recorder.start(200);
+
+                const ms = Math.max(2000, avatarDurationSec * 1000);
+                const startTs = Date.now();
+                const timer = setInterval(() => {
+                    const pct = Math.min(100, Math.round(((Date.now() - startTs) / ms) * 100));
+                    bar.style.width = pct + "%";
+                    status.textContent = `Eksport qilinmoqda... ${pct}%`;
+                    if (pct >= 100) {
+                        clearInterval(timer);
+                        if (recorder.state !== "inactive") recorder.stop();
+                    }
+                }, 100);
+            } catch (err) {
+                overlay.classList.add("hidden");
+                showToast("Eksport xatoligi: " + err.message, "error");
+            }
+        };
+
+        // --- Utilities ---
+        window.autoResizeTextarea = function(el) {
+            el.style.height = "auto";
+            el.style.height = Math.min(el.scrollHeight, 160) + "px";
+        };
+        window.handleInputKeydown = function(e) {
+            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        };
+        function formatSec(s) {
+            const m = Math.floor(s / 60);
+            const sec = Math.floor(s % 60);
+            return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+        }
+        function escapeHtml(str) {
+            const d = document.createElement("div");
+            d.textContent = str;
+            return d.innerHTML;
+        }
+        function copyText(text, btn) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            const old = btn.textContent;
+            btn.textContent = "Nusxalandi!";
+            setTimeout(() => btn.textContent = old, 1800);
+        }
+        function showToast(msg, type = "info") {
+            const c = document.getElementById("toastContainer");
+            const el = document.createElement("div");
+            const colors = { success: "bg-emerald-600 border-emerald-400", error: "bg-red-600 border-red-400", info: "bg-okai-card border-okai-accent" };
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-white text-xs font-semibold shadow-xl ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        // Boot
+        window.onload = function() {
+            lucide.createIcons();
+            loadSettingsAndChats();
+            initFirebase();
+            requestAnimationFrame(renderEditorLoop);
+            requestAnimationFrame(renderAvatarLoop);
+        };
+    </script>
+</body>
+</html>
